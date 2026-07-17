@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\User\Status;
 use App\Models\File;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -51,6 +52,8 @@ class User extends Authenticatable
         'address',
         'bio',
         'gender',
+        'status',
+        'cover_photo_id',
     ];
 
     /**
@@ -63,6 +66,7 @@ class User extends Authenticatable
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',
+        'otp',
     ];
 
     /**
@@ -85,11 +89,18 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'phone_verified_at' => 'datetime',
+            'otp_expires_at' => 'datetime',
+            'status' => Status::class,
         ];
     }
     public function avatar()
     {
         return $this->belongsTo(File::class, 'avatar_id');
+    }
+
+    public function coverPhoto()
+    {
+        return $this->belongsTo(File::class, 'cover_photo_id');
     }
 
     // User has many panels

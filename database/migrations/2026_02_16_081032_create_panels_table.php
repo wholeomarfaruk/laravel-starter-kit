@@ -16,6 +16,10 @@ return new class extends Migration
             $table->id();
             $table->string('name'); // e.g., "Administration"
             $table->string('slug')->unique(); // e.g., "admin"
+            $table->string('description')->nullable();
+            $table->string('route_name')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
             $table->timestamps();
         });
 

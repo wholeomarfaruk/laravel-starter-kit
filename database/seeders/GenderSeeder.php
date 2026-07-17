@@ -13,7 +13,6 @@ class GenderSeeder extends Seeder
             ['name' => 'Male',              'slug' => 'male',              'is_active' => true, 'sort_order' => 1],
             ['name' => 'Female',            'slug' => 'female',            'is_active' => true, 'sort_order' => 2],
             ['name' => 'Other',             'slug' => 'other',             'is_active' => true, 'sort_order' => 3],
-            ['name' => 'Prefer not to say', 'slug' => 'prefer_not_to_say', 'is_active' => true, 'sort_order' => 4],
         ];
 
         foreach ($genders as $gender) {
