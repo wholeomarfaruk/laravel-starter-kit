@@ -18,7 +18,6 @@ class Profile extends Component
     public $country_code;
     public $address;
     public $bio;
-    public $profile_photo_path;
 
     public $current_password;
     public $password;
@@ -34,7 +33,6 @@ class Profile extends Component
         $this->country_code = $this->user->country_code;
         $this->address = $this->user->address;
         $this->bio = $this->user->bio;
-        $this->profile_photo_path = $this->user->profile_photo_path;
     }
 
     public function updated($propertyName)
@@ -57,7 +55,6 @@ class Profile extends Component
             'country_code' => 'nullable|string|max:5',
             'address' => 'nullable|string|max:500',
             'bio' => 'nullable|string|max:1000',
-            'profile_photo_path' => 'nullable',
         ];
     }
 

@@ -74,7 +74,7 @@ class PanelList extends Component
     public function render()
     {
         $panels = Panel::withCount('users')
-            ->with('users:id,name,email,profile_photo_path')
+            ->with('users:id,name,email')
             ->orderBy('sort_order')
             ->get()
             ->map(function ($panel) {
@@ -88,7 +88,7 @@ class PanelList extends Component
         if ($this->viewingPanelId) {
             $viewingPanel = Panel::withCount('users')
                 ->with(['users' => function ($q) {
-                    $q->select('users.id', 'users.name', 'users.email', 'users.profile_photo_path')
+                    $q->select('users.id', 'users.name', 'users.email')
                       ->when($this->userSearch, fn ($q) => $q
                           ->where('users.name', 'like', "%{$this->userSearch}%")
                           ->orWhere('users.email', 'like', "%{$this->userSearch}%")

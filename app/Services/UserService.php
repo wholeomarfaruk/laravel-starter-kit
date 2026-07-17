@@ -54,10 +54,6 @@ class UserService
             return false;
         }
 
-        if ($user->profile_photo_path && file_exists($user->profile_photo_path)) {
-            unlink($user->profile_photo_path);
-        }
-
         $user->delete();
         return true;
     }

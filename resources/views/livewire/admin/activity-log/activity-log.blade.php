@@ -227,7 +227,7 @@
                             <td class="px-4 py-3.5">
                                 @if($log->causer)
                                     <div class="flex items-center gap-2">
-                                        <img src="{{ $log->causer->profile_photo_path ? file_path($log->causer->profile_photo_path) : 'https://ui-avatars.com/api/?name=' . urlencode($log->causer->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
+                                        <img src="{{ 'https://ui-avatars.com/api/?name=' . urlencode($log->causer->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
                                             alt="{{ $log->causer->name }}"
                                             class="h-7 w-7 rounded-full object-cover border border-gray-200 shrink-0" />
                                         <div class="min-w-0">

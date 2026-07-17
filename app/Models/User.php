@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -22,7 +21,6 @@ class User extends Authenticatable
     use HasRoles;
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
-    use HasProfilePhoto;
     use LogsActivity;
     use Notifiable;
     use SoftDeletes;
@@ -45,7 +43,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'profile_photo_path',
         'avatar_id',
         'phone',
         'country_code',
@@ -67,15 +64,6 @@ class User extends Authenticatable
         'two_factor_recovery_codes',
         'two_factor_secret',
         'otp',
-    ];
-
-    /**
-     * The accessors to append to the model's array form.
-     *
-     * @var array<int, string>
-     */
-    protected $appends = [
-        'profile_photo_url',
     ];
 
     /**

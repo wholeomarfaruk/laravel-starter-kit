@@ -15,13 +15,10 @@ class Settings extends Component
     public $country_code;
     public $address;
     public $bio;
-    public $profile_photo_path;
 
     public $current_password;
     public $password;
     public $password_confirmation;
-
-    protected $listeners = ['mediaSelected'];
 
     public function mount()
     {
@@ -32,7 +29,6 @@ class Settings extends Component
         $this->country_code = $this->user->country_code;
         $this->address = $this->user->address;
         $this->bio = $this->user->bio;
-        $this->profile_photo_path = $this->user->profile_photo_path;
     }
 
     public function updated($propertyName)
@@ -55,7 +51,6 @@ class Settings extends Component
             'country_code' => 'nullable|string|max:5',
             'address' => 'nullable|string|max:500',
             'bio' => 'nullable|string|max:1000',
-            'profile_photo_path' => 'nullable|string',
         ];
     }
 
@@ -93,30 +88,6 @@ class Settings extends Component
             'type' => 'success',
             'message' => 'Password updated successfully!'
         ]);
-    }
-
-    public function mediaSelected($field, $id)
-    {
-        if ($field === 'profile_photo_path') {
-            $this->profile_photo_path = $id;
-            $this->user->update(['profile_photo_path' => $id]);
-            $this->dispatch('toast', [
-                'type' => 'success',
-                'message' => 'Profile photo updated successfully!'
-            ]);
-        }
-    }
-
-    public function removeMedia($field, $id)
-    {
-        if ($field === 'profile_photo_path') {
-            $this->profile_photo_path = null;
-            $this->user->update(['profile_photo_path' => null]);
-            $this->dispatch('toast', [
-                'type' => 'success',
-                'message' => 'Profile photo removed successfully!'
-            ]);
-        }
     }
 
     public function render()

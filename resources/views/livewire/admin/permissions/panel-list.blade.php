@@ -124,7 +124,7 @@
                             <div class="flex -space-x-2">
                                 @foreach ($panel->users->take(6) as $user)
                                     <img
-                                        src="{{ $user->profile_photo_path ? file_path($user->profile_photo_path) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
+                                        src="{{ 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
                                         alt="{{ $user->name }}"
                                         title="{{ $user->name }}"
                                         class="h-8 w-8 rounded-full border-2 border-white object-cover" />
@@ -189,7 +189,7 @@
                         <div class="flex items-center justify-between px-5 py-3">
                             <div class="flex items-center gap-3">
                                 <img
-                                    src="{{ $user->profile_photo_path ? file_path($user->profile_photo_path) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
+                                    src="{{ 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
                                     alt="{{ $user->name }}"
                                     class="h-8 w-8 rounded-full object-cover border border-gray-200" />
                                 <div>

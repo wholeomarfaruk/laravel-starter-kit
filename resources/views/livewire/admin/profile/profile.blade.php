@@ -35,18 +35,11 @@
                 <h2 class="text-xl font-semibold text-gray-900 mb-4">Profile Overview</h2>
                 <div class="flex items-start space-x-6">
                     <div class="flex-shrink-0">
-                        @if($profile_photo_path)
-                            <a data-fancybox href="{{ file_path($profile_photo_path) }}" title="View photo">
-                                <img src="{{ file_path($profile_photo_path) }}" alt="Profile Photo"
-                                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg cursor-zoom-in">
-                            </a>
-                        @else
-                            <div class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center">
-                                <svg class="w-12 h-12 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                                </svg>
-                            </div>
-                        @endif
+                        <div class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                        </div>
                     </div>
                     <div class="flex-1">
                         <h3 class="text-2xl font-bold text-gray-900">{{ $user->name }}</h3>
@@ -97,20 +90,6 @@
             <div class="bg-white border border-gray-200 rounded-lg p-6">
                 <h2 class="text-xl font-semibold text-gray-900 mb-4">Edit Profile</h2>
                 <form wire:submit.prevent="updateProfile" class="space-y-6">
-
-                    {{-- Profile Photo --}}
-                    <div>
-                      
-                        <x-media-picker-field
-                            field="profile_photo_path"
-                            :value="$profile_photo_path"
-                            label="Profile Photo"
-                            placeholder="Click to select profile photo"
-                            type="image"
-                            :multiple="false"
-                            :required="false"
-                        />
-                    </div>
 
                     {{-- Name --}}
                     <div>
