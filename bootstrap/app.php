@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
          $middleware->alias([
             'panel' => \App\Http\Middleware\PanelMiddleware::class,
         ]);
+
+        // frontend_locale must stay plaintext so client-side JS can read/write it directly.
+        $middleware->encryptCookies(except: ['frontend_locale']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

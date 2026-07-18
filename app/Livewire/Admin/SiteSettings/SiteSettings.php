@@ -1,12 +1,15 @@
 <?php
 
-namespace App\Livewire\Admin\SystemSettings;
+namespace App\Livewire\Admin\SiteSettings;
 
 use App\Livewire\Traits\WithMediaPicker;
+use App\Models\Language;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
-class SystemSettings extends Component
+class SiteSettings extends Component
 {
     use WithMediaPicker;
 
@@ -15,11 +18,6 @@ class SystemSettings extends Component
     // General
     public string  $site_name        = '';
     public string  $site_tagline     = '';
-    public string  $timezone         = 'UTC';
-    public string  $date_format      = 'd-m-Y';
-    public string  $currency         = 'USD';
-    public string  $currency_symbol  = '$';
-    public string  $language         = 'en';
 
     // Branding (file IDs)
     public ?int $site_logo        = null;
@@ -27,6 +25,15 @@ class SystemSettings extends Component
     public ?int $site_logo_white  = null;
     public ?int $site_logo_symbol = null;
     public ?int $site_favicon     = null;
+
+    // Localization
+    public string  $timezone           = 'UTC';
+    public string  $date_format        = 'd-m-Y';
+    public string  $time_format        = 'H:i';
+    public string  $currency           = 'USD';
+    public string  $currency_symbol    = '$';
+    public string  $number_format      = '1,234.56';
+    public ?int    $default_language_id = null;
 
     // Mail
     public string $mail_from_name    = '';
@@ -62,30 +69,16 @@ class SystemSettings extends Component
     {
         if ($this->activeGroup === 'general') {
             $this->validate([
-                'site_name'   => 'required|string|max:100',
-                'timezone'    => 'required|string|timezone',
-                'date_format' => 'required|string',
-                'currency'    => 'required|string|max:10',
-                'language'    => 'required|string|max:10',
+                'site_name' => 'required|string|max:100',
             ]);
 
             $old = [
-                'site_name'       => Setting::get('site_name'),
-                'site_tagline'    => Setting::get('site_tagline'),
-                'timezone'        => Setting::get('timezone'),
-                'date_format'     => Setting::get('date_format'),
-                'currency'        => Setting::get('currency'),
-                'currency_symbol' => Setting::get('currency_symbol'),
-                'language'        => Setting::get('language'),
+                'site_name'    => Setting::get('site_name'),
+                'site_tagline' => Setting::get('site_tagline'),
             ];
 
             Setting::set('site_name',         $this->site_name);
             Setting::set('site_tagline',      $this->site_tagline);
-            Setting::set('timezone',          $this->timezone);
-            Setting::set('date_format',       $this->date_format);
-            Setting::set('currency',          $this->currency);
-            Setting::set('currency_symbol',   $this->currency_symbol);
-            Setting::set('language',          $this->language);
             Setting::set('site_logo',         $this->site_logo        ? (string) $this->site_logo        : null);
             Setting::set('site_logo_black',   $this->site_logo_black  ? (string) $this->site_logo_black  : null);
             Setting::set('site_logo_white',   $this->site_logo_white  ? (string) $this->site_logo_white  : null);
@@ -93,16 +86,59 @@ class SystemSettings extends Component
             Setting::set('site_favicon',      $this->site_favicon     ? (string) $this->site_favicon     : null);
 
             $new = [
-                'site_name'       => $this->site_name,
-                'site_tagline'    => $this->site_tagline,
-                'timezone'        => $this->timezone,
-                'date_format'     => $this->date_format,
-                'currency'        => $this->currency,
-                'currency_symbol' => $this->currency_symbol,
-                'language'        => $this->language,
+                'site_name'    => $this->site_name,
+                'site_tagline' => $this->site_tagline,
             ];
 
             $this->logSettingsChange('General settings were updated', $old, $new);
+        }
+
+        if ($this->activeGroup === 'localization') {
+            $this->validate([
+                'timezone'            => 'required|string|timezone',
+                'date_format'         => 'required|string',
+                'time_format'         => 'required|string',
+                'currency'            => 'required|string|max:10',
+                'default_language_id' => 'required|integer|exists:languages,id',
+            ]);
+
+            $old = [
+                'timezone'        => Setting::get('timezone', null, 'localization'),
+                'date_format'     => Setting::get('date_format', null, 'localization'),
+                'time_format'     => Setting::get('time_format', null, 'localization'),
+                'currency'        => Setting::get('currency', null, 'localization'),
+                'currency_symbol' => Setting::get('currency_symbol', null, 'localization'),
+                'number_format'   => Setting::get('number_format', null, 'localization'),
+            ];
+
+            Setting::set('timezone',        $this->timezone,        'localization');
+            Setting::set('date_format',     $this->date_format,     'localization');
+            Setting::set('time_format',     $this->time_format,     'localization');
+            Setting::set('currency',        $this->currency,        'localization');
+            Setting::set('currency_symbol', $this->currency_symbol, 'localization');
+            Setting::set('number_format',   $this->number_format,   'localization');
+
+            $language = Language::findOrFail($this->default_language_id);
+
+            if (! $language->is_default) {
+                DB::transaction(function () use ($language) {
+                    Language::where('is_default', true)->update(['is_default' => false]);
+                    $language->update(['is_default' => true]);
+                });
+
+                Cache::forget('languages:active');
+            }
+
+            $new = [
+                'timezone'        => $this->timezone,
+                'date_format'     => $this->date_format,
+                'time_format'     => $this->time_format,
+                'currency'        => $this->currency,
+                'currency_symbol' => $this->currency_symbol,
+                'number_format'   => $this->number_format,
+            ];
+
+            $this->logSettingsChange('Localization settings were updated', $old, $new);
         }
 
         if ($this->activeGroup === 'mail') {
@@ -188,24 +224,30 @@ class SystemSettings extends Component
 
     public function render()
     {
-        return view('livewire.admin.system-settings.system-settings')->layout('layouts.admin.admin');
+        return view('livewire.admin.site-settings.site-settings', [
+            'languages' => Language::active()->ordered()->get(),
+        ])->layout('layouts.admin.admin');
     }
 
     private function loadSettings(): void
     {
         $this->site_name        = Setting::get('site_name',       'Laravel Starter Kit');
         $this->site_tagline     = Setting::get('site_tagline',    '');
-        $this->timezone         = Setting::get('timezone',        'Asia/Dhaka');
-        $this->date_format      = Setting::get('date_format',     'd-m-Y');
-        $this->currency         = Setting::get('currency',        'BDT');
-        $this->currency_symbol  = Setting::get('currency_symbol', '৳');
-        $this->language         = Setting::get('language',        'en');
 
         $this->site_logo        = ($v = Setting::get('site_logo'))        ? (int) $v : null;
         $this->site_logo_black  = ($v = Setting::get('site_logo_black'))  ? (int) $v : null;
         $this->site_logo_white  = ($v = Setting::get('site_logo_white'))  ? (int) $v : null;
         $this->site_logo_symbol = ($v = Setting::get('site_logo_symbol')) ? (int) $v : null;
         $this->site_favicon     = ($v = Setting::get('site_favicon'))     ? (int) $v : null;
+
+        $this->timezone         = Setting::get('timezone',        'Asia/Dhaka', 'localization');
+        $this->date_format      = Setting::get('date_format',     'd-m-Y',      'localization');
+        $this->time_format      = Setting::get('time_format',     'H:i',        'localization');
+        $this->currency         = Setting::get('currency',        'BDT',        'localization');
+        $this->currency_symbol  = Setting::get('currency_symbol', '৳',          'localization');
+        $this->number_format    = Setting::get('number_format',  '1,234.56',    'localization');
+
+        $this->default_language_id = Language::where('is_default', true)->value('id');
 
         $this->mail_from_name    = Setting::get('from_name',    'Laravel Starter Kit', 'mail');
         $this->mail_from_address = Setting::get('from_address', '', 'mail');

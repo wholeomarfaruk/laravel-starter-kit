@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             PanelSeeder::class,
             AssignPermissionSeeder::class,
             SettingsSeeder::class,
+            LanguageSeeder::class,
             CountrySeeder::class,
             CurrencySeeder::class,
             GenderSeeder::class,

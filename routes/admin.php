@@ -18,10 +18,13 @@ Route::get('/permissions/role/create', App\Livewire\Admin\Permissions\RoleCreate
 Route::get('/permissions/role/edit/{id}', App\Livewire\Admin\Permissions\RoleCreate::class)->name('roles.edit');
 Route::get('/permissions/panels', App\Livewire\Admin\Permissions\PanelList::class)->name('permissions.panels');
 
-// System Settings
-Route::get('/system-settings', App\Livewire\Admin\SystemSettings\SystemSettings::class)->name('system-settings');
-Route::get('/system-settings/countries', App\Livewire\Admin\Settings\Countries::class)->name('settings.countries');
-Route::get('/system-settings/genders',   App\Livewire\Admin\Settings\Genders::class)->name('settings.genders');
+// Site Settings
+Route::get('/site-settings', App\Livewire\Admin\SiteSettings\SiteSettings::class)->name('site-settings');
+Route::get('/site-settings/countries', App\Livewire\Admin\Settings\Countries::class)->name('settings.countries');
+Route::get('/site-settings/genders',   App\Livewire\Admin\Settings\Genders::class)->name('settings.genders');
+Route::get('/site-settings/languages', App\Livewire\Admin\Localization\LanguageList::class)->name('settings.languages');
+Route::get('/site-settings/languages/create', App\Livewire\Admin\Localization\LanguageForm::class)->name('settings.languages.create');
+Route::get('/site-settings/languages/{id}/edit', App\Livewire\Admin\Localization\LanguageForm::class)->name('settings.languages.edit');
 
 // Activity Log
 Route::get('/activity-log', App\Livewire\Admin\ActivityLog\ActivityLog::class)->name('activity-log');
