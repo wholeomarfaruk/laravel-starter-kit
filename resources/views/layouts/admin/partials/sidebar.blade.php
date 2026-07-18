@@ -1,4 +1,4 @@
-    <div class="h-screen z-10 bg-gray-900 transition-all duration-300 space-y-2 fixed sm:sticky flex justify-around flex-col"
+    <div class="h-screen z-30 bg-gray-900 transition-all duration-300 space-y-2 fixed sm:sticky flex justify-around flex-col"
         x-bind:class="{
             'w-64': $store.sidebar.full,
             'w-64 sm:w-20': !$store.sidebar.full,
@@ -53,6 +53,14 @@
                     <path fill-rule="evenodd"
                         d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
                         clip-rule="evenodd"/>
+                </svg>
+            </button>
+
+            {{-- Mobile close button --}}
+            <button @click="$store.sidebar.navOpen = false"
+                class="sm:hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>

@@ -1,30 +1,12 @@
 <div x-data="uploadsPage()" x-init="$store.pageName = { name: 'Uploads', slug: 'uploads' }">
 
-    {{-- ── Page Header ── --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 class="text-gray-700 text-xl font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
-        <nav>
-            <ol class="flex items-center gap-1.5 text-sm">
-                <li>
-                    <a href="{{ route('admin.dashboard') }}" class="text-gray-500 hover:text-gray-700 flex items-center gap-1">
-                        Dashboard
-                        <svg class="stroke-current w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" />
-                        </svg>
-                    </a>
-                </li>
-                <li class="text-gray-800 font-medium" x-text="$store.pageName?.name ?? ''"></li>
-            </ol>
-        </nav>
-    </div>
-
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 min-h-[80vh] flex flex-col">
 
         {{-- ── Toolbar ── --}}
         <div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-200">
 
             {{-- Search --}}
-            <div class="relative flex-1 min-w-48">
+            <div class="relative w-full sm:flex-1 sm:min-w-48">
                 <input
                     type="text"
                     wire:model.live.debounce.400ms="search"
@@ -49,7 +31,7 @@
                 </label>
             </div>
 
-            <div class="flex items-center gap-2 ml-auto">
+            <div class="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
                 {{-- Bulk delete --}}
                 @if(count($selected) > 0)
                     <button
@@ -147,12 +129,12 @@
                                     wire:click="toggleSelect({{ $file->id }})"
                                     @checked($isSelected)
                                     class="w-4 h-4 rounded accent-indigo-600 cursor-pointer
-                                           {{ $isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100' }} transition"
+                                           {{ $isSelected ? 'opacity-100' : 'opacity-70 group-hover:opacity-100 group-focus-within:opacity-100' }} transition"
                                 >
                             </div>
 
-                            {{-- Action buttons (hover overlay) --}}
-                            <div class="absolute top-2 right-2 z-10 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                            {{-- Action buttons (dimmed by default, full opacity on hover/focus/touch) --}}
+                            <div class="absolute top-2 right-2 z-10 flex gap-1 opacity-70 group-hover:opacity-100 group-focus-within:opacity-100 transition">
                                 {{-- Preview --}}
                                 <a data-fancybox
                                    href="{{ $fileUrl }}"
@@ -231,7 +213,7 @@
                                         {{ strtoupper($file->extension ?? $file->type ?? 'file') }}
                                     </span>
                                     <span class="text-[10px] text-gray-400">
-                                        {{ $file->created_at->diffForHumans() }}
+                                        {{ local_time($file->created_at)->diffForHumans() }}
                                     </span>
                                 </div>
                             </div>

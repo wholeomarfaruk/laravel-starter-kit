@@ -79,7 +79,7 @@ class ActivityLog extends Component
             ->latest()
             ->get();
 
-        $filename = 'activity-log-' . now()->format('Y-m-d-His') . '.csv';
+        $filename = 'activity-log-' . local_time(now())->format('Y-m-d-His') . '.csv';
 
         return response()->streamDownload(function () use ($logs) {
             $handle = fopen('php://output', 'w');
@@ -98,7 +98,7 @@ class ActivityLog extends Component
                     $log->causer?->email,
                     $log->ip_address,
                     $log->user_agent,
-                    $log->created_at?->format('Y-m-d H:i:s'),
+                    local_time($log->created_at)?->format('Y-m-d H:i:s'),
                 ]);
             }
 

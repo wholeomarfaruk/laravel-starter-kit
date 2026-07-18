@@ -42,7 +42,7 @@
         <div class="overflow-y-auto flex-1">
 
             {{-- Profile hero --}}
-            <div class="px-6 py-6 flex items-center gap-5 bg-linear-to-br from-indigo-50 via-white to-white">
+            <div class="px-6 py-6 flex flex-wrap items-center gap-5 bg-linear-to-br from-indigo-50 via-white to-white">
 
                 {{-- Avatar --}}
                 @php
@@ -78,7 +78,7 @@
                         <button type="button" wire:click.stop="removeAvatar" title="Remove photo"
                             class="absolute -top-1 -right-1 z-10 w-5 h-5 rounded-full bg-red-500 text-white
                                    flex items-center justify-center shadow-md transition
-                                   opacity-0 group-hover:opacity-100 hover:bg-red-600">
+                                   opacity-70 group-hover:opacity-100 hover:bg-red-600">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
                             </svg>
@@ -101,7 +101,7 @@
                         @else
                             <span class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500">No Role</span>
                         @endif
-                        <span class="text-xs text-gray-400">Joined {{ $user?->created_at?->format('d M Y') ?? '' }}</span>
+                        <span class="text-xs text-gray-400">Joined {{ local_time($user?->created_at)?->format('d M Y') ?? '' }}</span>
                     </div>
                 </div>
 
@@ -141,7 +141,7 @@
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Profile Details</p>
 
                 {{-- VIEW MODE --}}
-                <div x-show="!editMode" class="grid grid-cols-2 gap-x-6 gap-y-3">
+                <div x-show="!editMode" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                     @if($user?->gender)
                         <div>
                             <span class="text-xs text-gray-400">Gender</span>
@@ -250,7 +250,7 @@
                             <div>
                                 <p class="text-sm font-medium text-gray-800">Email</p>
                                 @if($user?->email_verified_at)
-                                    <p class="text-xs text-emerald-600">Verified on {{ $user->email_verified_at->format('d M Y') }}</p>
+                                    <p class="text-xs text-emerald-600">Verified on {{ local_time($user->email_verified_at)->format('d M Y') }}</p>
                                 @else
                                     <p class="text-xs text-red-500">Not verified</p>
                                 @endif
@@ -307,7 +307,7 @@
                                 @if(! $user?->phone)
                                     <p class="text-xs text-gray-400">No phone number set</p>
                                 @elseif($user->phone_verified_at)
-                                    <p class="text-xs text-emerald-600">Verified on {{ $user->phone_verified_at->format('d M Y') }}</p>
+                                    <p class="text-xs text-emerald-600">Verified on {{ local_time($user->phone_verified_at)->format('d M Y') }}</p>
                                 @else
                                     <p class="text-xs text-amber-600">Not verified</p>
                                 @endif

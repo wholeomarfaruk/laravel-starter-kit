@@ -13,31 +13,25 @@
 
 <body x-data class=" mx-auto antialiased flex justify-between">
 
-
-    <!-- Mobile Menu Toggle -->
-    <button @click="$store.sidebar.navOpen = !$store.sidebar.navOpen"
-        class="sm:hidden absolute top-5 right-5 focus:outline-none">
-        <!-- Menu Icons -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" x-bind:class="$store.sidebar.navOpen ? 'hidden' : ''"
-            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-        </svg>
-
-        <!-- Close Menu -->
-        <svg x-cloak xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"
-            x-bind:class="$store.sidebar.navOpen ? '' : 'hidden'" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-    </button>
+    {{-- Shared logout form, referenced by sidebar and topbar quick-profile menus --}}
+    <form method="POST" action="{{ route('logout') }}" x-ref="logoutForm" class="hidden">
+        @csrf
+    </form>
 
     {{-- Sidebar --}}
     @include('layouts.admin.partials.sidebar')
 
+    {{-- Mobile sidebar backdrop --}}
+    <div x-cloak x-show="$store.sidebar.navOpen" x-transition.opacity
+        @click="$store.sidebar.navOpen = false"
+        class="sm:hidden fixed inset-0 z-20 bg-gray-900/50"></div>
+
     {{-- Page Content --}}
 
 
-    <div class="min-h-screen flex-1  w-full p-6 bg-gray-100 " comment="Page Content">
+    <div class="min-h-screen flex-1 w-full min-w-0 p-4 sm:p-6 bg-gray-100" comment="Page Content">
+
+        @include('layouts.admin.partials.topbar')
 
         {{ $slot }}
     </div>

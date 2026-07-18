@@ -2,19 +2,7 @@
 <div x-data x-init="$store.pageName = { name: '{{ $isEdit ? 'Edit Role' : 'Create Role' }}', slug: 'role-create' }">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800">{{ $isEdit ? 'Edit Role' : 'Create New Role' }}</h1>
-            <nav class="mt-1">
-                <ol class="flex items-center gap-1.5">
-                    <li><a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-400 hover:text-gray-600">Dashboard</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li><a href="{{ route('admin.roles.list') }}" class="text-sm text-gray-400 hover:text-gray-600">Roles</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li class="text-sm text-gray-600 font-medium">{{ $isEdit ? 'Edit' : 'Create' }}</li>
-                </ol>
-            </nav>
-        </div>
+    <div class="flex flex-wrap items-center justify-end gap-4 mb-6">
         <a href="{{ route('admin.roles.list') }}"
             class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

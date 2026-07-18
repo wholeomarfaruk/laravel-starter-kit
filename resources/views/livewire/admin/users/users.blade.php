@@ -1,20 +1,7 @@
 <div x-data x-init="$store.pageName = { name: 'Manage Users', slug: 'users' }">
 
     {{-- ── Page Header ── --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
-            <nav class="mt-1">
-                <ol class="flex items-center gap-1.5 text-sm">
-                    <li>
-                        <a href="{{ route('admin.dashboard') }}" class="text-gray-400 hover:text-gray-600 transition">Dashboard</a>
-                    </li>
-                    <li class="text-gray-300">/</li>
-                    <li class="text-gray-600 font-medium">Users</li>
-                </ol>
-            </nav>
-        </div>
-
+    <div class="flex flex-wrap items-center justify-end gap-4 mb-6">
         <button wire:click="$set('UserModal', true)" type="button"
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -34,7 +21,7 @@
             <div class="flex flex-wrap items-center gap-3">
 
                 {{-- Search --}}
-                <div class="relative flex-1 min-w-52">
+                <div class="relative w-full sm:flex-1 sm:min-w-52">
                     <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                     </svg>
@@ -47,7 +34,7 @@
 
                 {{-- Role filter --}}
                 <select wire:model.live="filterRole"
-                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 min-w-36">
+                    class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 sm:min-w-36">
                     <option value="">All Roles</option>
                     @foreach ($roles as $roleItem)
                         <option value="{{ $roleItem->name }}">{{ ucfirst($roleItem->name) }}</option>
@@ -56,7 +43,7 @@
 
                 {{-- Panel filter --}}
                 <select wire:model.live="filterPanel"
-                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 min-w-36">
+                    class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 sm:min-w-36">
                     <option value="">All Panels</option>
                     @foreach ($panels as $panelItem)
                         <option value="{{ $panelItem->id }}">{{ $panelItem->name }}</option>
@@ -65,13 +52,13 @@
 
                 {{-- Verified filter --}}
                 <select wire:model.live="filterVerified"
-                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 min-w-36">
+                    class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 sm:min-w-36">
                     <option value="">All Status</option>
                     <option value="verified">Verified</option>
                     <option value="unverified">Unverified</option>
                 </select>
 
-                <span class="text-sm text-gray-400 ml-auto whitespace-nowrap">
+                <span class="text-sm text-gray-400 sm:ml-auto whitespace-nowrap">
                     {{ $users->count() }} {{ Str::plural('user', $users->count()) }}
                 </span>
             </div>
@@ -131,7 +118,7 @@
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Panels</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Verified</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Joined</th>
-                        <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
+                        <th class="sticky right-0 bg-gray-50/60 px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -149,7 +136,7 @@
                             ];
                             $roleClass = $roleColors[$roleName] ?? 'bg-gray-100 text-gray-600';
                         @endphp
-                        <tr class="hover:bg-gray-50/60 transition">
+                        <tr class="group hover:bg-gray-50/60 transition">
 
                             {{-- User --}}
                             <td class="px-5 py-3.5">
@@ -229,11 +216,11 @@
 
                             {{-- Joined --}}
                             <td class="px-5 py-3.5">
-                                <span class="text-sm text-gray-500">{{ $userItem->created_at?->format('d M Y') }}</span>
+                                <span class="text-sm text-gray-500">{{ local_time($userItem->created_at)?->format('d M Y') }}</span>
                             </td>
 
                             {{-- Actions --}}
-                            <td class="px-5 py-3.5">
+                            <td class="sticky right-0 bg-white group-hover:bg-gray-50/60 px-5 py-3.5">
                                 <div x-data="{
                                         open: false,
                                         top: 0,

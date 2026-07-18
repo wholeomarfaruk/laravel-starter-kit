@@ -1,17 +1,7 @@
 <div x-data x-init="$store.pageName = { name: 'Panel Management', slug: 'panels' }">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800">Panel Management</h1>
-            <nav class="mt-1">
-                <ol class="flex items-center gap-1.5">
-                    <li><a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-400 hover:text-gray-600">Dashboard</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li class="text-sm text-gray-600 font-medium">Panels</li>
-                </ol>
-            </nav>
-        </div>
+    <div class="flex flex-wrap items-center justify-end gap-4 mb-6">
         <div class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
@@ -21,7 +11,7 @@
     </div>
 
     {{-- Stats --}}
-    <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-white rounded-xl border border-gray-200 p-5">
             <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Panels</p>
             <p class="mt-1 text-3xl font-bold text-gray-800">{{ $panels->count() }}</p>
@@ -165,43 +155,43 @@
     {{-- Expanded User List --}}
     @if ($viewingPanel && $viewingPanel->slug !== 'website')
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mt-5">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
                 <div>
                     <p class="text-sm font-semibold text-gray-800">{{ $viewingPanel->name }} — Users</p>
                     <p class="text-xs text-gray-400 mt-0.5">{{ $viewingPanel->users_count }} user{{ $viewingPanel->users_count !== 1 ? 's' : '' }} assigned</p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <div class="relative">
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <div class="relative flex-1 sm:flex-none">
                         <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
                         </svg>
                         <input type="text" wire:model.live.debounce.300ms="userSearch"
                             placeholder="Search users..."
-                            class="w-48 rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-3 py-1.5 text-xs text-gray-700 placeholder:text-gray-400 focus:border-gray-400 focus:ring-0 focus:outline-none transition" />
+                            class="w-full sm:w-48 rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-3 py-1.5 text-xs text-gray-700 placeholder:text-gray-400 focus:border-gray-400 focus:ring-0 focus:outline-none transition" />
                     </div>
-                    <button wire:click="$set('viewingPanelId', null)" class="text-xs text-gray-400 hover:text-gray-700">Close</button>
+                    <button wire:click="$set('viewingPanelId', null)" class="text-xs text-gray-400 hover:text-gray-700 shrink-0">Close</button>
                 </div>
             </div>
 
             @if ($viewingPanel->users->isNotEmpty())
                 <div class="divide-y divide-gray-50">
                     @foreach ($viewingPanel->users as $user)
-                        <div class="flex items-center justify-between px-5 py-3">
-                            <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-between gap-3 px-5 py-3">
+                            <div class="flex items-center gap-3 min-w-0">
                                 <img
                                     src="{{ 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=111827&color=ffffff&bold=true&size=64' }}"
                                     alt="{{ $user->name }}"
-                                    class="h-8 w-8 rounded-full object-cover border border-gray-200" />
-                                <div>
-                                    <p class="text-sm font-medium text-gray-800">{{ $user->name }}</p>
-                                    <p class="text-xs text-gray-400">{{ $user->email }}</p>
+                                    class="h-8 w-8 rounded-full object-cover border border-gray-200 shrink-0" />
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-gray-800 truncate">{{ $user->name }}</p>
+                                    <p class="text-xs text-gray-400 truncate">{{ $user->email }}</p>
                                 </div>
                             </div>
                             @can('panel.edit')
                                 <button
                                     wire:click="removeUser({{ $viewingPanel->id }}, {{ $user->id }})"
                                     wire:confirm="Remove {{ $user->name }} from this panel?"
-                                    class="text-xs text-red-500 hover:text-red-700 transition-colors">
+                                    class="text-xs text-red-500 hover:text-red-700 transition-colors shrink-0">
                                     Remove
                                 </button>
                             @endcan

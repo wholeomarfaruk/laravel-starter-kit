@@ -43,8 +43,13 @@ class SystemSettings extends Component
     public bool $restrict_by_country   = false;
     public bool $require_email_verify  = false;
 
+    /** @var array<int, string> */
+    public array $timezoneOptions = [];
+
     public function mount(): void
     {
+        $this->timezoneOptions = timezone_identifiers_list();
+
         $this->loadSettings();
     }
 
@@ -58,7 +63,7 @@ class SystemSettings extends Component
         if ($this->activeGroup === 'general') {
             $this->validate([
                 'site_name'   => 'required|string|max:100',
-                'timezone'    => 'required|string',
+                'timezone'    => 'required|string|timezone',
                 'date_format' => 'required|string',
                 'currency'    => 'required|string|max:10',
                 'language'    => 'required|string|max:10',

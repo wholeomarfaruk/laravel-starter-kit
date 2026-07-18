@@ -1,19 +1,7 @@
 <div x-data x-init="$store.pageName = { name: 'Gender List', slug: 'settings-genders' }">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800">Gender List</h1>
-            <nav class="mt-1">
-                <ol class="flex items-center gap-1.5 text-sm">
-                    <li><a href="{{ route('admin.dashboard') }}" class="text-gray-400 hover:text-gray-600 transition">Dashboard</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li><a href="{{ route('admin.system-settings') }}" class="text-gray-400 hover:text-gray-600 transition">System Settings</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li class="text-gray-600 font-medium">Gender List</li>
-                </ol>
-            </nav>
-        </div>
+    <div class="flex flex-wrap items-center justify-end gap-4 mb-6">
         <button wire:click="$set('createModal', true)" type="button"
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

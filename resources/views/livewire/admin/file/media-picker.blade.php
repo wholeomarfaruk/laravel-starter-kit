@@ -21,17 +21,17 @@
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 scale-100"
             x-transition:leave-end="opacity-0 scale-95"
-            class="w-full max-w-5xl h-[90vh] rounded-xl bg-white shadow-2xl flex flex-col overflow-hidden"
+            class="w-full max-w-5xl max-h-[90vh] rounded-xl bg-white shadow-2xl flex flex-col overflow-hidden"
         >
             {{-- ── Header ── --}}
-            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
-                <div class="flex items-center gap-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-200 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                     </svg>
-                    <h2 class="text-lg font-semibold text-gray-900">Media Library</h2>
+                    <h2 class="text-lg font-semibold text-gray-900 truncate">Media Library</h2>
                     @if(count($this->selected) > 0)
-                        <span class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                        <span class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 shrink-0">
                             {{ count($this->selected) }} selected
                         </span>
                     @endif
@@ -122,7 +122,7 @@
                                 </button>
                             </div>
                         @else
-                            <div class="grid grid-cols-4 gap-4 sm:grid-cols-5">
+                            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-5">
                                 @foreach($files as $file)
                                     @php $isSelected = in_array($file->id, $selected); @endphp
                                     <div
@@ -133,7 +133,7 @@
                                         {{-- Checkbox --}}
                                         <div class="absolute top-2 left-2 z-10">
                                             <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition
-                                                {{ $isSelected ? 'bg-indigo-600 border-indigo-600' : 'bg-white/80 border-gray-400 opacity-0 group-hover:opacity-100' }}"
+                                                {{ $isSelected ? 'bg-indigo-600 border-indigo-600' : 'bg-white/80 border-gray-400 opacity-70 group-hover:opacity-100' }}"
                                             >
                                                 @if($isSelected)
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
@@ -143,8 +143,8 @@
                                             </div>
                                         </div>
 
-                                        {{-- Hover action buttons (top-right) --}}
-                                        <div class="absolute top-2 right-2 z-10 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                                        {{-- Action buttons (dimmed by default, full opacity on hover/touch) --}}
+                                        <div class="absolute top-2 right-2 z-10 flex gap-1 opacity-70 group-hover:opacity-100 transition">
                                             {{-- Download --}}
                                             <a
                                                 href="{{ file_path($file->id) }}"

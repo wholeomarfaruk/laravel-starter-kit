@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             CountrySeeder::class,
             CurrencySeeder::class,
+            GenderSeeder::class,
         ]);
         User::factory()->create([
             'name' => 'superadmin',
@@ -31,6 +32,6 @@ class DatabaseSeeder extends Seeder
         $user = User::find(1);
         $user->assignRole('superadmin');
         $user->panels()->attach(1);
-      
+
     }
 }

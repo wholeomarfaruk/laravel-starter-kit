@@ -1,17 +1,7 @@
 <div x-data="{ expandedLog: null }" x-init="$store.pageName = { name: 'Activity Log', slug: 'activity-log' }">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800">Activity Log</h1>
-            <nav class="mt-1">
-                <ol class="flex items-center gap-1.5">
-                    <li><a href="{{ route('admin.dashboard') }}" class="text-sm text-gray-400 hover:text-gray-600">Dashboard</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li class="text-sm text-gray-600 font-medium">Activity Log</li>
-                </ol>
-            </nav>
-        </div>
+    <div class="flex flex-wrap items-center justify-end gap-4 mb-6">
         <div class="flex items-center gap-2">
             @if($logs->total() > 0)
                 <button wire:click="export" type="button"
@@ -60,7 +50,7 @@
         {{-- Toolbar Row 1: Search + Filters --}}
         <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center gap-3">
 
-            <div class="relative flex-1 min-w-52">
+            <div class="relative w-full sm:flex-1 sm:min-w-52">
                 <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                 </svg>
@@ -68,7 +58,7 @@
                     class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-gray-400 focus:bg-white focus:ring-0 focus:outline-none transition" />
             </div>
 
-            <div class="relative min-w-44">
+            <div class="relative w-full sm:w-auto sm:min-w-44">
                 <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                 </svg>
@@ -77,7 +67,7 @@
             </div>
 
             <select wire:model.live="filterEvent"
-                class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-gray-400 focus:ring-0 focus:outline-none transition">
+                class="w-full sm:w-auto rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-gray-400 focus:ring-0 focus:outline-none transition">
                 <option value="">All Events</option>
                 <option value="created">Created</option>
                 <option value="updated">Updated</option>
@@ -90,7 +80,7 @@
 
             @if($logNames->count() > 1)
                 <select wire:model.live="filterLogName"
-                    class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-gray-400 focus:ring-0 focus:outline-none transition">
+                    class="w-full sm:w-auto rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-gray-400 focus:ring-0 focus:outline-none transition">
                     <option value="">All Channels</option>
                     @foreach($logNames as $lname)
                         <option value="{{ $lname }}">{{ ucfirst($lname) }}</option>
@@ -100,7 +90,7 @@
 
             @if($subjectTypes->count() > 0)
                 <select wire:model.live="filterSubjectType"
-                    class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-gray-400 focus:ring-0 focus:outline-none transition">
+                    class="w-full sm:w-auto rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 focus:border-gray-400 focus:ring-0 focus:outline-none transition">
                     <option value="">All Models</option>
                     @foreach($subjectTypes as $type)
                         <option value="{{ $type }}">{{ class_basename($type) }}</option>
@@ -127,7 +117,7 @@
                 <input wire:model.live="dateTo" type="text" placeholder="To" readonly
                     class="flatpickr-only-date rounded-lg border border-gray-200 bg-white pl-8 pr-3 py-1.5 text-sm text-gray-700 placeholder:text-gray-400 focus:border-gray-400 focus:ring-0 focus:outline-none transition w-32 cursor-pointer" />
             </div>
-            <span class="text-xs text-gray-400 ml-auto">
+            <span class="text-xs text-gray-400 sm:ml-auto">
                 {{ number_format($logs->total()) }} {{ Str::plural('entry', $logs->total()) }}
             </span>
         </div>
@@ -151,14 +141,14 @@
             <table class="min-w-full">
                 <thead>
                     <tr class="bg-gray-50 border-b border-gray-100">
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Channel</th>
+                        <th class="hidden sm:table-cell px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Channel</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Event</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Description</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Subject</th>
+                        <th class="hidden md:table-cell px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Subject</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">By</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Context</th>
+                        <th class="hidden lg:table-cell px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Context</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">When</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Changes</th>
+                        <th class="sticky right-0 bg-gray-50 px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Changes</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
@@ -186,10 +176,10 @@
 
                             $ua = \App\Models\ActivityLog::parseUserAgent($log->user_agent);
                         @endphp
-                        <tr class="hover:bg-gray-50/60 transition-colors">
+                        <tr class="group hover:bg-gray-50/60 transition-colors">
 
                             {{-- Channel --}}
-                            <td class="px-4 py-3.5">
+                            <td class="hidden sm:table-cell px-4 py-3.5">
                                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded {{ $channelClass }}">
                                     {{ $log->log_name ?? '—' }}
                                 </span>
@@ -212,7 +202,7 @@
                             </td>
 
                             {{-- Subject --}}
-                            <td class="px-4 py-3.5">
+                            <td class="hidden md:table-cell px-4 py-3.5">
                                 @if($log->subject_type)
                                     <div class="flex items-center gap-1">
                                         <span class="text-xs font-medium text-gray-700">{{ class_basename($log->subject_type) }}</span>
@@ -241,7 +231,7 @@
                             </td>
 
                             {{-- Context: IP + Browser/OS --}}
-                            <td class="px-4 py-3.5">
+                            <td class="hidden lg:table-cell px-4 py-3.5">
                                 @if($log->ip_address)
                                     <p class="text-xs font-mono text-gray-700">{{ $log->ip_address }}</p>
                                 @endif
@@ -255,12 +245,13 @@
 
                             {{-- When --}}
                             <td class="px-4 py-3.5">
-                                <p class="text-xs font-medium text-gray-700 whitespace-nowrap">{{ $log->created_at->format('d M Y') }}</p>
-                                <p class="text-[10px] text-gray-400">{{ $log->created_at->format('H:i:s') }}</p>
+                                @php $logLocalTime = local_time($log->created_at); @endphp
+                                <p class="text-xs font-medium text-gray-700 whitespace-nowrap">{{ $logLocalTime->format('d M Y') }}</p>
+                                <p class="text-[10px] text-gray-400">{{ $logLocalTime->format('H:i:s') }}</p>
                             </td>
 
                             {{-- Changes / Properties --}}
-                            <td class="px-4 py-3.5">
+                            <td class="sticky right-0 bg-white group-hover:bg-gray-50/60 px-4 py-3.5">
                                 @if($hasChanges || $hasProps)
                                     <button @click="expandedLog === {{ $log->id }} ? expandedLog = null : expandedLog = {{ $log->id }}"
                                         class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors whitespace-nowrap">

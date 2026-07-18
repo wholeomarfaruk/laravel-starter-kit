@@ -1,19 +1,7 @@
 <div x-data x-init="$store.pageName = { name: 'Countries', slug: 'settings-countries' }">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800">Countries</h1>
-            <nav class="mt-1">
-                <ol class="flex items-center gap-1.5 text-sm">
-                    <li><a href="{{ route('admin.dashboard') }}" class="text-gray-400 hover:text-gray-600 transition">Dashboard</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li><a href="{{ route('admin.system-settings') }}" class="text-gray-400 hover:text-gray-600 transition">System Settings</a></li>
-                    <li class="text-gray-300">/</li>
-                    <li class="text-gray-600 font-medium">Countries</li>
-                </ol>
-            </nav>
-        </div>
+    <div class="flex flex-wrap items-center justify-end gap-4 mb-6">
         <button wire:click="$set('createModal', true)" type="button"
             class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -28,7 +16,7 @@
 
         {{-- Toolbar --}}
         <div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-100">
-            <div class="relative flex-1 min-w-52">
+            <div class="relative w-full sm:flex-1 sm:min-w-52">
                 <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                 </svg>
@@ -38,20 +26,20 @@
             </div>
 
             <select wire:model.live="filterAllowed"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white text-gray-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white text-gray-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
                 <option value="">All Registration</option>
                 <option value="1">Allowed</option>
                 <option value="0">Restricted</option>
             </select>
 
             <select wire:model.live="filterActive"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white text-gray-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white text-gray-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
                 <option value="">All Status</option>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
             </select>
 
-            <span class="text-sm text-gray-400 ml-auto whitespace-nowrap">{{ $countries->total() }} countries</span>
+            <span class="text-sm text-gray-400 sm:ml-auto whitespace-nowrap">{{ $countries->total() }} countries</span>
         </div>
 
         {{-- Legend --}}
@@ -78,7 +66,7 @@
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Currency</th>
                         <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">Registration</th>
                         <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">Active</th>
-                        <th class="px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Delete</th>
+                        <th class="sticky right-0 bg-gray-50/40 px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Delete</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -127,7 +115,7 @@
                             </td>
 
                             {{-- Delete --}}
-                            <td class="px-5 py-3 text-right">
+                            <td class="sticky right-0 bg-white group-hover:bg-gray-50/50 px-5 py-3 text-right">
                                 <button type="button" x-data
                                     @click="Swal.fire({
                                         title: 'Delete country?',
@@ -175,9 +163,9 @@
     {{-- Create Modal --}}
     <div x-cloak x-data="{ open: @entangle('createModal') }" x-show="open" x-transition
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog">
-        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="w-full max-w-md max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
 
-            <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+            <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 shrink-0">
                 <div class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582"/>
@@ -194,7 +182,7 @@
                 </button>
             </div>
 
-            <form wire:submit.prevent="createCountry" class="px-6 py-5 space-y-4">
+            <form wire:submit.prevent="createCountry" class="px-6 py-5 space-y-4 overflow-y-auto">
                 <div>
                     <label class="block text-xs font-medium text-gray-600 mb-1">Country Name <span class="text-red-500">*</span></label>
                     <input wire:model="newName" type="text" placeholder="e.g. Bangladesh"
