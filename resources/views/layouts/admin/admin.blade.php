@@ -31,6 +31,13 @@
 
     <div class="min-h-screen flex-1 w-full min-w-0 p-4 sm:p-6 bg-gray-100" comment="Page Content">
 
+        @if (app()->isDownForMaintenance())
+            <div class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-4 sm:mb-6 bg-red-600 text-white text-sm font-medium text-center py-2 px-4">
+                Maintenance Mode is ON — the public site is inaccessible to visitors.
+                <a href="{{ route('admin.site-settings') }}" class="underline hover:no-underline ml-1">Turn it off</a>
+            </div>
+        @endif
+
         @include('layouts.admin.partials.topbar')
 
         {{ $slot }}

@@ -3,8 +3,11 @@
 namespace App\Livewire\Admin\SiteSettings;
 
 use App\Livewire\Traits\WithMediaPicker;
+use App\Models\Country;
+use App\Models\Currency;
 use App\Models\Language;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -17,7 +20,30 @@ class SiteSettings extends Component
 
     // General
     public string  $site_name        = '';
+    public string  $site_short_name  = '';
     public string  $site_tagline     = '';
+
+    // Application (read-only display + maintenance toggle, not part of the general save)
+    public bool $maintenance_mode = false;
+
+    // Company
+    public string $company_name          = '';
+    public string $company_legal_name    = '';
+    public string $company_email         = '';
+    public string $company_phone         = '';
+    public string $company_mobile        = '';
+    public string $company_website       = '';
+    public string $company_address       = '';
+    public string $company_city          = '';
+    public string $company_state         = '';
+    public ?int   $company_country_id    = null;
+    public string $company_postal_code   = '';
+    public string $company_tax_number    = '';
+    public string $company_trade_license = '';
+    public string $company_map_location  = '';
+
+    public ?int $company_logo    = null;
+    public ?int $company_favicon = null;
 
     // Branding (file IDs)
     public ?int $site_logo        = null;
@@ -40,10 +66,12 @@ class SiteSettings extends Component
     public string $mail_from_address = '';
 
     // Social
-    public string $facebook  = '';
-    public string $twitter   = '';
-    public string $instagram = '';
-    public string $linkedin  = '';
+    public string $facebook       = '';
+    public string $facebook_group = '';
+    public string $twitter        = '';
+    public string $instagram      = '';
+    public string $linkedin       = '';
+    public string $tiktok         = '';
 
     // Registration
     public bool $allow_registration    = true;
@@ -65,19 +93,45 @@ class SiteSettings extends Component
         $this->activeGroup = $group;
     }
 
+    /**
+     * Applies immediately — not part of the "Save Settings" form flow, since
+     * this mutates live filesystem/maintenance state rather than a Setting row.
+     */
+    public function toggleMaintenanceMode(): void
+    {
+        $goingDown = ! app()->isDownForMaintenance();
+
+        Artisan::call($goingDown ? 'down' : 'up');
+
+        $this->maintenance_mode = app()->isDownForMaintenance();
+
+        activity('settings')
+            ->causedBy(auth()->user())
+            ->event('updated')
+            ->log($goingDown ? 'Application was put into maintenance mode' : 'Application was brought back online');
+
+        $this->dispatch('toast', [
+            'type'    => 'success',
+            'message' => $goingDown ? 'Application is now in maintenance mode' : 'Application is back online',
+        ]);
+    }
+
     public function save(): void
     {
         if ($this->activeGroup === 'general') {
             $this->validate([
-                'site_name' => 'required|string|max:100',
+                'site_name'       => 'required|string|max:100',
+                'site_short_name' => 'nullable|string|max:50',
             ]);
 
             $old = [
-                'site_name'    => Setting::get('site_name'),
-                'site_tagline' => Setting::get('site_tagline'),
+                'site_name'       => Setting::get('site_name'),
+                'site_short_name' => Setting::get('site_short_name'),
+                'site_tagline'    => Setting::get('site_tagline'),
             ];
 
             Setting::set('site_name',         $this->site_name);
+            Setting::set('site_short_name',   $this->site_short_name);
             Setting::set('site_tagline',      $this->site_tagline);
             Setting::set('site_logo',         $this->site_logo        ? (string) $this->site_logo        : null);
             Setting::set('site_logo_black',   $this->site_logo_black  ? (string) $this->site_logo_black  : null);
@@ -86,11 +140,57 @@ class SiteSettings extends Component
             Setting::set('site_favicon',      $this->site_favicon     ? (string) $this->site_favicon     : null);
 
             $new = [
-                'site_name'    => $this->site_name,
-                'site_tagline' => $this->site_tagline,
+                'site_name'       => $this->site_name,
+                'site_short_name' => $this->site_short_name,
+                'site_tagline'    => $this->site_tagline,
             ];
 
             $this->logSettingsChange('General settings were updated', $old, $new);
+        }
+
+        if ($this->activeGroup === 'company') {
+            $this->validate([
+                'company_name'       => 'required|string|max:150',
+                'company_legal_name' => 'nullable|string|max:150',
+                'company_email'      => 'nullable|email|max:150',
+                'company_phone'      => 'nullable|string|max:30',
+                'company_mobile'     => 'nullable|string|max:30',
+                'company_website'    => 'nullable|url|max:150',
+                'company_address'    => 'nullable|string|max:255',
+                'company_city'       => 'nullable|string|max:100',
+                'company_state'      => 'nullable|string|max:100',
+                'company_country_id' => 'nullable|integer|exists:countries,id',
+                'company_postal_code'   => 'nullable|string|max:20',
+                'company_tax_number'    => 'nullable|string|max:50',
+                'company_trade_license' => 'nullable|string|max:50',
+                'company_map_location'  => 'nullable|string|max:1000',
+            ]);
+
+            $companyFields = [
+                'company_name', 'company_legal_name', 'company_email', 'company_phone',
+                'company_mobile', 'company_website', 'company_address', 'company_city',
+                'company_state', 'company_country_id', 'company_postal_code',
+                'company_tax_number', 'company_trade_license', 'company_map_location',
+            ];
+
+            $old = [];
+            foreach ($companyFields as $field) {
+                $old[$field] = Setting::get($field, null, 'company');
+            }
+
+            foreach ($companyFields as $field) {
+                Setting::set($field, $this->$field !== null ? (string) $this->$field : null, 'company');
+            }
+
+            Setting::set('company_logo',    $this->company_logo    ? (string) $this->company_logo    : null, 'company');
+            Setting::set('company_favicon', $this->company_favicon ? (string) $this->company_favicon : null, 'company');
+
+            $new = [];
+            foreach ($companyFields as $field) {
+                $new[$field] = $this->$field;
+            }
+
+            $this->logSettingsChange('Company information was updated', $old, $new);
         }
 
         if ($this->activeGroup === 'localization') {
@@ -98,7 +198,7 @@ class SiteSettings extends Component
                 'timezone'            => 'required|string|timezone',
                 'date_format'         => 'required|string',
                 'time_format'         => 'required|string',
-                'currency'            => 'required|string|max:10',
+                'currency'            => 'required|string|exists:currencies,code',
                 'default_language_id' => 'required|integer|exists:languages,id',
             ]);
 
@@ -110,6 +210,9 @@ class SiteSettings extends Component
                 'currency_symbol' => Setting::get('currency_symbol', null, 'localization'),
                 'number_format'   => Setting::get('number_format', null, 'localization'),
             ];
+
+            $selectedCurrency = Currency::where('code', $this->currency)->firstOrFail();
+            $this->currency_symbol = $selectedCurrency->symbol ?? '';
 
             Setting::set('timezone',        $this->timezone,        'localization');
             Setting::set('date_format',     $this->date_format,     'localization');
@@ -163,22 +266,28 @@ class SiteSettings extends Component
 
         if ($this->activeGroup === 'social') {
             $old = [
-                'facebook'  => Setting::get('facebook',  '', 'social'),
-                'twitter'   => Setting::get('twitter',   '', 'social'),
-                'instagram' => Setting::get('instagram', '', 'social'),
-                'linkedin'  => Setting::get('linkedin',  '', 'social'),
+                'facebook'       => Setting::get('facebook',       '', 'social'),
+                'facebook_group' => Setting::get('facebook_group', '', 'social'),
+                'twitter'        => Setting::get('twitter',        '', 'social'),
+                'instagram'      => Setting::get('instagram',      '', 'social'),
+                'linkedin'       => Setting::get('linkedin',       '', 'social'),
+                'tiktok'         => Setting::get('tiktok',         '', 'social'),
             ];
 
-            Setting::set('facebook',  $this->facebook,  'social');
-            Setting::set('twitter',   $this->twitter,   'social');
-            Setting::set('instagram', $this->instagram, 'social');
-            Setting::set('linkedin',  $this->linkedin,  'social');
+            Setting::set('facebook',       $this->facebook,       'social');
+            Setting::set('facebook_group', $this->facebook_group, 'social');
+            Setting::set('twitter',        $this->twitter,        'social');
+            Setting::set('instagram',      $this->instagram,      'social');
+            Setting::set('linkedin',       $this->linkedin,       'social');
+            Setting::set('tiktok',         $this->tiktok,         'social');
 
             $this->logSettingsChange('Social settings were updated', $old, [
-                'facebook'  => $this->facebook,
-                'twitter'   => $this->twitter,
-                'instagram' => $this->instagram,
-                'linkedin'  => $this->linkedin,
+                'facebook'       => $this->facebook,
+                'facebook_group' => $this->facebook_group,
+                'twitter'        => $this->twitter,
+                'instagram'      => $this->instagram,
+                'linkedin'       => $this->linkedin,
+                'tiktok'         => $this->tiktok,
             ]);
         }
 
@@ -225,14 +334,37 @@ class SiteSettings extends Component
     public function render()
     {
         return view('livewire.admin.site-settings.site-settings', [
-            'languages' => Language::active()->ordered()->get(),
+            'languages'  => Language::active()->ordered()->get(),
+            'currencies' => Currency::ordered()->get(),
+            'countries'  => Country::active()->orderBy('name')->get(),
         ])->layout('layouts.admin.admin');
     }
 
     private function loadSettings(): void
     {
         $this->site_name        = Setting::get('site_name',       'Laravel Starter Kit');
+        $this->site_short_name  = Setting::get('site_short_name', '');
         $this->site_tagline     = Setting::get('site_tagline',    '');
+
+        $this->maintenance_mode = app()->isDownForMaintenance();
+
+        $this->company_name          = Setting::get('company_name',          '', 'company');
+        $this->company_legal_name    = Setting::get('company_legal_name',    '', 'company');
+        $this->company_email         = Setting::get('company_email',         '', 'company');
+        $this->company_phone         = Setting::get('company_phone',         '', 'company');
+        $this->company_mobile        = Setting::get('company_mobile',        '', 'company');
+        $this->company_website       = Setting::get('company_website',       '', 'company');
+        $this->company_address       = Setting::get('company_address',       '', 'company');
+        $this->company_city          = Setting::get('company_city',          '', 'company');
+        $this->company_state         = Setting::get('company_state',         '', 'company');
+        $this->company_postal_code   = Setting::get('company_postal_code',   '', 'company');
+        $this->company_tax_number    = Setting::get('company_tax_number',    '', 'company');
+        $this->company_trade_license = Setting::get('company_trade_license', '', 'company');
+        $this->company_map_location  = Setting::get('company_map_location',  '', 'company');
+
+        $this->company_country_id = ($v = Setting::get('company_country_id', null, 'company')) ? (int) $v : null;
+        $this->company_logo       = ($v = Setting::get('company_logo',       null, 'company')) ? (int) $v : null;
+        $this->company_favicon    = ($v = Setting::get('company_favicon',    null, 'company')) ? (int) $v : null;
 
         $this->site_logo        = ($v = Setting::get('site_logo'))        ? (int) $v : null;
         $this->site_logo_black  = ($v = Setting::get('site_logo_black'))  ? (int) $v : null;
@@ -252,10 +384,12 @@ class SiteSettings extends Component
         $this->mail_from_name    = Setting::get('from_name',    'Laravel Starter Kit', 'mail');
         $this->mail_from_address = Setting::get('from_address', '', 'mail');
 
-        $this->facebook  = Setting::get('facebook',  '', 'social');
-        $this->twitter   = Setting::get('twitter',   '', 'social');
-        $this->instagram = Setting::get('instagram', '', 'social');
-        $this->linkedin  = Setting::get('linkedin',  '', 'social');
+        $this->facebook       = Setting::get('facebook',       '', 'social');
+        $this->facebook_group = Setting::get('facebook_group', '', 'social');
+        $this->twitter        = Setting::get('twitter',        '', 'social');
+        $this->instagram      = Setting::get('instagram',      '', 'social');
+        $this->linkedin       = Setting::get('linkedin',       '', 'social');
+        $this->tiktok         = Setting::get('tiktok',         '', 'social');
 
         $this->allow_registration   = (bool) Setting::get('allow_registration',   '1', 'registration');
         $this->restrict_by_country  = (bool) Setting::get('restrict_by_country',  '0', 'registration');

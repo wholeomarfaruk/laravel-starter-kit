@@ -11,7 +11,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
-               // 1. Admin Panel: accessible via /admin
+            // Admin-branded login page (Livewire component, no layout wrapper —
+            // it's a standalone auth page, not part of the authenticated admin
+            // shell). The form still POSTs to Fortify's real `login` route
+            // (AuthenticatedSessionController); this component only owns the UI.
+            // Must be registered before the authenticated admin group below.
+            Route::middleware(['web', 'guest'])
+                ->get('/admin/login', \App\Livewire\Admin\Auth\Login::class)
+                ->name('admin.login');
+
+            // 1. Admin Panel: accessible via /admin
             Route::middleware(['web', 'auth', 'panel:admin'])
                 ->prefix('admin')
                 ->name('admin.')
@@ -26,6 +35,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // frontend_locale must stay plaintext so client-side JS can read/write it directly.
         $middleware->encryptCookies(except: ['frontend_locale']);
+
+        // /admin/* redirects unauthenticated visitors to the admin-branded login
+        // page (admin.login) instead of Fortify's generic /login.
+        $middleware->redirectGuestsTo(fn ($request) => $request->is('admin/*')
+            ? route('admin.login')
+            : route('login'));
+
+        // NOTE: the staff-bypass for maintenance mode is NOT registered here as a
+        // global-middleware replacement — global middleware runs before the `web`
+        // group's StartSession/cookie-decryption, so auth()->check() is always
+        // false at that point regardless of a valid session cookie. The bypass is
+        // applied per-route instead, see routes/web.php.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

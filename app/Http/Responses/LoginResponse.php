@@ -21,11 +21,12 @@ class LoginResponse implements LoginResponseContract
             return redirect()->intended(route($panel->route_name));
         }
 
-        // Fallback: superadmin/admin → admin panel, others → /dashboard
+        // Fallback: superadmin/admin → admin panel, everyone else → public site
+        // (there's no separate authenticated "app" area — only admin + website).
         if ($user->hasRole(['superadmin', 'admin'])) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('home'));
     }
 }
