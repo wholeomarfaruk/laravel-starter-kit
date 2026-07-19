@@ -29,6 +29,38 @@ Route::get('/site-settings/languages/create', App\Livewire\Admin\Localization\La
 Route::get('/site-settings/languages/{id}/edit', App\Livewire\Admin\Localization\LanguageForm::class)->name('settings.languages.edit');
 Route::get('/site-settings/company/print', CompanyPrintController::class)->name('company.print');
 
+// Advance
+Route::get('/settings/advance/developer-tools', App\Livewire\Admin\DeveloperTools\DeveloperTools::class)->name('settings.advance.developer-tools');
+Route::get('/settings/advance/system-health', App\Livewire\Admin\Advance\SystemHealth::class)->name('settings.advance.system-health');
+Route::get('/settings/advance/license-configuration', App\Livewire\Admin\Advance\LicenseConfiguration::class)->name('settings.advance.license-configuration');
+
+Route::prefix('settings/advance/sms-configuration')->name('settings.advance.sms-configuration.')->group(function () {
+    Route::get('/', App\Livewire\Admin\Sms\Dashboard::class)->name('dashboard');
+    Route::get('/configuration', App\Livewire\Admin\Sms\GatewayConfiguration::class)->name('configuration');
+    Route::get('/templates', App\Livewire\Admin\Sms\Templates::class)->name('templates');
+    Route::get('/logs', App\Livewire\Admin\Sms\MessageLogs::class)->name('logs');
+    Route::get('/settings', App\Livewire\Admin\Sms\Settings::class)->name('settings');
+    Route::get('/advanced', App\Livewire\Admin\Sms\Advanced::class)->name('advanced');
+});
+
+Route::prefix('settings/advance/email-configuration')->name('settings.advance.email-configuration.')->group(function () {
+    Route::get('/', App\Livewire\Admin\Email\Providers::class)->name('providers');
+    Route::get('/settings', App\Livewire\Admin\Email\Settings::class)->name('settings');
+    Route::get('/templates', App\Livewire\Admin\Email\Templates::class)->name('templates');
+    Route::get('/testing', App\Livewire\Admin\Email\Testing::class)->name('testing');
+    Route::get('/logs', App\Livewire\Admin\Email\Logs::class)->name('logs');
+});
+
+Route::prefix('settings/advance/notification-configuration')->name('settings.advance.notification-configuration.')->group(function () {
+    Route::get('/', App\Livewire\Admin\Notifications\Dashboard::class)->name('dashboard');
+    Route::get('/channels', App\Livewire\Admin\Notifications\Channels::class)->name('channels');
+    Route::get('/events', App\Livewire\Admin\Notifications\Events::class)->name('events');
+    Route::get('/templates', App\Livewire\Admin\Notifications\Templates::class)->name('templates');
+    Route::get('/queue', App\Livewire\Admin\Notifications\Queue::class)->name('queue');
+    Route::get('/logs', App\Livewire\Admin\Notifications\Logs::class)->name('logs');
+});
+Route::post('/push/subscribe', App\Http\Controllers\Admin\PushSubscriptionController::class)->name('push.subscribe');
+
 // Activity Log
 Route::get('/activity-log', App\Livewire\Admin\ActivityLog\ActivityLog::class)->name('activity-log');
 

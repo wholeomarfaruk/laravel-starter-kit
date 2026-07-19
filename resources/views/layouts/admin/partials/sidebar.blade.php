@@ -198,6 +198,78 @@
                         Site Settings</h1>
                 </a>
 
+                @php
+                    $advanceActive = in_array(Route::currentRouteName(), [
+                        'admin.settings.advance.developer-tools', 'admin.settings.advance.system-health', 'admin.settings.advance.license-configuration'
+                    ]) || str_starts_with(Route::currentRouteName(), 'admin.settings.advance.sms-configuration.')
+                        || str_starts_with(Route::currentRouteName(), 'admin.settings.advance.email-configuration.')
+                        || str_starts_with(Route::currentRouteName(), 'admin.settings.advance.notification-configuration.');
+                @endphp
+                <div x-data="dropdown" x-init="open = {{ $advanceActive ? 'true' : 'false' }} && $store.sidebar.full" class="relative">
+                    <div @click="toggle('advance')" x-data="tooltip" @mouseover="show = true"
+                        @mouseleave="show = false"
+                        class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer
+                        {{ $advanceActive ? 'text-gray-200 bg-gray-800' : '' }}"
+                        :class="{
+                            'justify-start': $store.sidebar.full,
+                            'sm:justify-center': !$store.sidebar.full
+                        }">
+                        <div class="relative flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9.75 16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0 0 20.25 18V6A2.25 2.25 0 0 0 18 3.75H6A2.25 2.25 0 0 0 3.75 6v12A2.25 2.25 0 0 0 6 20.25Z" />
+                            </svg>
+                            <h1 x-cloak :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                Advance
+                            </h1>
+                        </div>
+                        <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'" xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div x-cloak x-show="open" @click.outside="open=false"
+                        :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
+                        @can('developer_tools.view')
+                        <a href="{{ route('admin.settings.advance.developer-tools') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.developer-tools' ? 'text-gray-200' : '' }}">
+                            Developer Tools
+                        </a>
+                        @endcan
+                        @can('system_health.view')
+                        <a href="{{ route('admin.settings.advance.system-health') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.system-health' ? 'text-gray-200' : '' }}">
+                            System Health
+                        </a>
+                        @endcan
+                        @can('license_configuration.view')
+                        <a href="{{ route('admin.settings.advance.license-configuration') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.license-configuration' ? 'text-gray-200' : '' }}">
+                            License Configuration
+                        </a>
+                        @endcan
+                        @can('sms_configuration.view')
+                        <a href="{{ route('admin.settings.advance.sms-configuration.dashboard') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ str_starts_with(Route::currentRouteName(), 'admin.settings.advance.sms-configuration.') ? 'text-gray-200' : '' }}">
+                            SMS Configuration
+                        </a>
+                        @endcan
+                        @can('email_configuration.view')
+                        <a href="{{ route('admin.settings.advance.email-configuration.providers') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ str_starts_with(Route::currentRouteName(), 'admin.settings.advance.email-configuration.') ? 'text-gray-200' : '' }}">
+                            Email Configuration
+                        </a>
+                        @endcan
+                        @can('notification_configuration.view')
+                        <a href="{{ route('admin.settings.advance.notification-configuration.dashboard') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ str_starts_with(Route::currentRouteName(), 'admin.settings.advance.notification-configuration.') ? 'text-gray-200' : '' }}">
+                            Notification Configuration
+                        </a>
+                        @endcan
+                    </div>
+                </div>
+
             </div>
         </div>
 

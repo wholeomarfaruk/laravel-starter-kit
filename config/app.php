@@ -19,6 +19,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | License Enforcement
+    |--------------------------------------------------------------------------
+    |
+    | Controls whether license validation and the automatic update system are
+    | active. Both require APP_ENV=production AND this flag explicitly true —
+    | this keeps local development, staging, and testing installs unaffected
+    | regardless of misconfiguration.
+    |
+    */
+
+    'license_enforced' => env('APP_ENV') === 'production' && (bool) env('LICENSE_ENFORCEMENT_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

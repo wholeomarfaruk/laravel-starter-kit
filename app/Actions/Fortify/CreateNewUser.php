@@ -2,8 +2,10 @@
 
 namespace App\Actions\Fortify;
 
+use App\Events\UserRegistered;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Jetstream\Jetstream;
@@ -26,10 +28,29 @@ class CreateNewUser implements CreatesNewUsers
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
         ]);
+
+        $this->dispatchRegisteredEvent($user);
+
+        return $user;
+    }
+
+    protected function dispatchRegisteredEvent(User $user): void
+    {
+        try {
+            UserRegistered::dispatch($user, [
+                'signup_date' => $user->created_at->format('M j, Y'),
+                'login_url' => route('login'),
+            ], 'signup_registered');
+        } catch (\Throwable $e) {
+            Log::warning('Failed to dispatch UserRegistered event for new user.', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

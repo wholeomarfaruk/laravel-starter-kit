@@ -24,6 +24,9 @@ class DatabaseSeeder extends Seeder
             CountrySeeder::class,
             CurrencySeeder::class,
             GenderSeeder::class,
+            SmsTemplateSeeder::class,
+            EmailTemplateSeeder::class,
+            NotificationEventSeeder::class,
         ]);
         User::factory()->create([
             'name' => 'superadmin',

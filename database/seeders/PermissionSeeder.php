@@ -63,6 +63,18 @@ class PermissionSeeder extends Seeder
             ['id' => 21, 'name' => 'ui.show'],
             ['id' => 22, 'name' => 'ui_components.view'],
 
+            //advance
+            ['id' => 26, 'name' => 'developer_tools.view'],
+            ['id' => 27, 'name' => 'system_health.view'],
+            ['id' => 28, 'name' => 'license_configuration.view'],
+            ['id' => 29, 'name' => 'license_configuration.manage'],
+            ['id' => 30, 'name' => 'sms_configuration.view'],
+            ['id' => 31, 'name' => 'sms_configuration.manage'],
+            ['id' => 32, 'name' => 'email_configuration.view'],
+            ['id' => 33, 'name' => 'email_configuration.manage'],
+            ['id' => 34, 'name' => 'notification_configuration.view'],
+            ['id' => 35, 'name' => 'notification_configuration.manage'],
+
         ];
         foreach ($permissions as $permission) {
             // Permission::create(['name' => $permission]);

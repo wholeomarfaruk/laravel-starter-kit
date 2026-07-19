@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Events\UserRegistered;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class UserService
 {
@@ -22,7 +24,7 @@ class UserService
 
     public function create(array $data): User
     {
-        return User::create([
+        $user = User::create([
             'name'         => $data['name'],
             'email'        => $data['email'],
             'password'     => Hash::make($data['password']),
@@ -32,6 +34,24 @@ class UserService
             'address'      => $data['address'] ?? null,
             'bio'          => $data['bio'] ?? null,
         ]);
+
+        $this->dispatchRegisteredEvent($user);
+
+        return $user;
+    }
+
+    protected function dispatchRegisteredEvent(User $user): void
+    {
+        try {
+            UserRegistered::dispatch($user, [
+                'login_url' => route('login'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to dispatch UserRegistered event for new user.', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function assignRole(User $user, string $role): void

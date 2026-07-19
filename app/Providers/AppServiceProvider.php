@@ -2,8 +2,14 @@
 
 namespace App\Providers;
 
+use App\Events\LoginDetected;
+use App\Events\OtpRequested;
+use App\Events\PasswordResetRequested;
+use App\Events\UserRegistered;
 use App\Listeners\AuthActivityListener;
+use App\Listeners\NotificationEventListener;
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -13,6 +19,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\LoginResponse;
@@ -29,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->registerActivityTracking();
         $this->registerAuthListeners();
+        $this->registerNotificationListeners();
+        $this->configureMailFromSettings();
 
         // Admins must always be able to reach the panel to turn maintenance mode
         // back off — without this, enabling it via Site Settings locks everyone
@@ -67,6 +76,72 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Logout::class,        [$listener, 'handleLogout']);
         Event::listen(Failed::class,        [$listener, 'handleFailed']);
         Event::listen(PasswordReset::class, [$listener, 'handlePasswordReset']);
+    }
+
+    protected function registerNotificationListeners(): void
+    {
+        $listener = NotificationEventListener::class;
+
+        Event::listen(UserRegistered::class,        [$listener, 'handle']);
+        Event::listen(PasswordResetRequested::class, [$listener, 'handle']);
+        Event::listen(OtpRequested::class,          [$listener, 'handle']);
+        Event::listen(LoginDetected::class,         [$listener, 'handle']);
+    }
+
+    // Migrations/seeders run before the settings table exists on a fresh
+    // install (and some artisan commands run before any DB connection is
+    // even configured), so this must never assume the table is there —
+    // Email Configuration simply has no effect until it's been saved once.
+    protected function configureMailFromSettings(): void
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            return;
+        }
+
+        if (! Setting::get('enabled', true, 'email')) {
+            return;
+        }
+
+        $mailer = Setting::get('active_mailer', null, 'email');
+
+        if (! $mailer) {
+            return;
+        }
+
+        config(['mail.default' => $mailer]);
+
+        $credentials = Setting::get("{$mailer}_credentials", [], 'email');
+
+        if ($mailer === 'smtp' && $credentials) {
+            config([
+                'mail.mailers.smtp.host' => $credentials['host'] ?? config('mail.mailers.smtp.host'),
+                'mail.mailers.smtp.port' => $credentials['port'] ?? config('mail.mailers.smtp.port'),
+                'mail.mailers.smtp.username' => $credentials['username'] ?? null,
+                'mail.mailers.smtp.password' => $credentials['password'] ?? null,
+                'mail.mailers.smtp.scheme' => $credentials['encryption'] ?? null,
+            ]);
+        } elseif ($credentials['api_key'] ?? null) {
+            match ($mailer) {
+                'resend' => config(['services.resend.key' => $credentials['api_key']]),
+                'postmark' => config(['services.postmark.token' => $credentials['api_key']]),
+                'ses' => null, // SES uses AWS credentials from services.ses, not a single api_key
+                default => null,
+            };
+        }
+
+        $fromEmail = Setting::get('from_email', null, 'email');
+        $fromName = Setting::get('from_name', null, 'email');
+
+        if ($fromEmail) {
+            config([
+                'mail.from.address' => $fromEmail,
+                'mail.from.name' => $fromName ?? config('mail.from.name'),
+            ]);
+        }
     }
 
     protected function configureDefaults(): void

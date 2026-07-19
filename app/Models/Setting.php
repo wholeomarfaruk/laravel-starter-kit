@@ -13,7 +13,12 @@ class Setting extends Model
     {
         return Cache::rememberForever("setting:{$group}:{$key}", function () use ($key, $group, $default) {
             $setting = static::where('group', $group)->where('key', $key)->first();
-            return $setting ? $setting->value : $default;
+
+            if (! $setting) {
+                return $default;
+            }
+
+            return static::decode($setting->value);
         });
     }
 
@@ -21,9 +26,25 @@ class Setting extends Model
     {
         static::updateOrCreate(
             ['group' => $group, 'key' => $key],
-            ['value' => $value]
+            ['value' => static::encode($value)]
         );
         Cache::forget("setting:{$group}:{$key}");
+    }
+
+    protected static function encode(mixed $value): mixed
+    {
+        return is_array($value) ? json_encode($value) : $value;
+    }
+
+    protected static function decode(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        $decoded = json_decode($value, true);
+
+        return json_last_error() === JSON_ERROR_NONE && is_array($decoded) ? $decoded : $value;
     }
 
     public static function getGroup(string $group): array

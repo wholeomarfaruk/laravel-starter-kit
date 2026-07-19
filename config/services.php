@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'license' => [
+        'server_url' => env('LICENSE_SERVER_URL', 'https://license.example.com/api'),
+    ],
+
 ];

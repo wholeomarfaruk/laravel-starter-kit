@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Laravel Starter Kit</title>
     @vite(['resources/sass/admin.scss', 'resources/css/admin.css', 'resources/js/admin.js'])
     @livewireStyles
@@ -101,6 +102,61 @@
     </script>
     @livewire('admin.file.media-picker')
     @livewireScripts
+
+    @php
+        $vapidPublicKey = \App\Models\PushGatewayConfig::forDriver('web_push')->credentials['vapid_public_key'] ?? null;
+    @endphp
+    @if ($vapidPublicKey)
+        <script>
+            (function () {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                    return;
+                }
+
+                function urlBase64ToUint8Array(base64String) {
+                    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+                    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                    const rawData = window.atob(base64);
+                    return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+                }
+
+                navigator.serviceWorker.register('/service-worker.js').then(function (registration) {
+                    return registration.pushManager.getSubscription().then(function (existing) {
+                        if (existing) {
+                            return existing;
+                        }
+
+                        return Notification.requestPermission().then(function (permission) {
+                            if (permission !== 'granted') {
+                                return null;
+                            }
+
+                            return registration.pushManager.subscribe({
+                                userVisibleOnly: true,
+                                applicationServerKey: urlBase64ToUint8Array(@json($vapidPublicKey)),
+                            });
+                        });
+                    });
+                }).then(function (subscription) {
+                    if (!subscription) {
+                        return;
+                    }
+
+                    fetch(@json(route('admin.push.subscribe')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                        },
+                        body: JSON.stringify(subscription),
+                    });
+                }).catch(function () {
+                    // Best-effort — push is a progressive enhancement, never block the page on failure.
+                });
+            })();
+        </script>
+    @endif
+
     @stack('scripts')
 </body>
 
