@@ -43,6 +43,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'password_set_at',
         'avatar_id',
         'phone',
         'country_code',
@@ -76,6 +77,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'password_set_at' => 'datetime',
+            'two_factor_confirmed_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'otp_expires_at' => 'datetime',
             'status' => Status::class,
@@ -84,6 +87,21 @@ class User extends Authenticatable
     public function avatar()
     {
         return $this->belongsTo(File::class, 'avatar_id');
+    }
+
+    /**
+     * Avatar thumbnail URL, falling back to a generated initials avatar.
+     * Memoized per instance so topbar + sidebar share one lookup.
+     */
+    public function avatarUrl(): string
+    {
+        return once(fn () => ($this->avatar_id ? file_path($this->avatar_id, 'thumbnail') : null)
+            ?? $this->initialsAvatarUrl());
+    }
+
+    public function initialsAvatarUrl(): string
+    {
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=111827&color=ffffff&bold=true';
     }
 
     public function coverPhoto()

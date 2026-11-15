@@ -13,7 +13,7 @@
     </button>
 
     <div x-cloak x-show="open" x-transition
-        class="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-80 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-50">
+        class="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-50">
         <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
             <h3 class="text-sm font-semibold text-gray-800">Notifications</h3>
             @if ($unreadCount > 0)

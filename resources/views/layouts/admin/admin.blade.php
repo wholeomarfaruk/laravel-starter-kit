@@ -12,7 +12,8 @@
     @stack('styles')
 </head>
 
-<body x-data class=" mx-auto antialiased flex justify-between">
+<body x-data class="antialiased flex min-h-dvh bg-gray-100"
+    :class="$store.sidebar.navOpen && $store.sidebar.mobile ? 'overflow-hidden' : ''">
 
     {{-- Shared logout form, referenced by sidebar and topbar quick-profile menus --}}
     <form method="POST" action="{{ route('logout') }}" x-ref="logoutForm" class="hidden">
@@ -30,10 +31,10 @@
     {{-- Page Content --}}
 
 
-    <div class="min-h-screen flex-1 w-full min-w-0 p-4 sm:p-6 bg-gray-100" comment="Page Content">
+    <div class="min-h-dvh flex-1 w-full min-w-0 p-3 sm:p-4 lg:p-6 bg-gray-100" comment="Page Content">
 
         @if (app()->isDownForMaintenance())
-            <div class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-4 sm:mb-6 bg-red-600 text-white text-sm font-medium text-center py-2 px-4">
+            <div class="-mx-3 sm:-mx-4 lg:-mx-6 -mt-3 sm:-mt-4 lg:-mt-6 mb-3 sm:mb-4 lg:mb-6 bg-red-600 text-white text-sm font-medium text-center py-2 px-4">
                 Maintenance Mode is ON — the public site is inaccessible to visitors.
                 <a href="{{ route('admin.site-settings') }}" class="underline hover:no-underline ml-1">Turn it off</a>
             </div>
@@ -56,10 +57,27 @@
     <script>
         document.addEventListener('alpine:init', () => {
             // Stores variable globally
+            // Below Tailwind's `sm` breakpoint the sidebar is an off-canvas drawer that is always
+            // full width, regardless of the desktop collapse preference stored in `full`.
+            const mobileQuery = window.matchMedia('(max-width: 639.98px)');
+            let savedFull = false;
+            try { savedFull = localStorage.getItem('sidebar_full') === 'true'; } catch (e) {}
+
             Alpine.store('sidebar', {
-                full: localStorage.getItem('sidebar_full') === 'true',
+                full: savedFull,
                 active: 'dashboard',
                 navOpen: false,
+                mobile: mobileQuery.matches,
+                // Labels, headings and inline submenus are shown when this is true.
+                get expanded() {
+                    return this.full || this.mobile;
+                },
+                init() {
+                    mobileQuery.addEventListener('change', (e) => {
+                        this.mobile = e.matches;
+                        if (!e.matches) this.navOpen = false;
+                    });
+                },
             });
             Alpine.store('pageName', {
                 slug: '',
@@ -71,7 +89,7 @@
                 open: false,
                 init() {
                     // Close children when sidebar collapses
-                    this.$watch('$store.sidebar.full', val => {
+                    this.$watch('$store.sidebar.expanded', val => {
                         if (!val) this.open = false;
                     });
                 },

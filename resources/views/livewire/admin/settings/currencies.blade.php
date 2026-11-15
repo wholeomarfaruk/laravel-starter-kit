@@ -105,7 +105,7 @@
     {{-- Create Modal --}}
     <div x-cloak x-data="{ open: @entangle('createModal') }" x-show="open" x-transition
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog">
-        <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="w-full max-w-sm max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-y-auto">
 
             <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
                 <div class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0">
