@@ -7,7 +7,6 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-2 flex lg:block gap-1 overflow-x-auto">
                 @php
                     $navItems = [
-                        'application'  => ['label' => 'Application',  'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M21.75 17.25v-.228a4.5 4.5 0 0 0-.12-1.03l-2.268-9.64a3.375 3.375 0 0 0-3.285-2.602H7.923a3.375 3.375 0 0 0-3.285 2.602l-2.268 9.64a4.5 4.5 0 0 0-.12 1.03v.228m19.5 0a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3m19.5 0a3 3 0 0 0-3-3H5.25a3 3 0 0 0-3 3m16.5 0h.008v.008h-.008v-.008Zm-3 0h.008v.008h-.008v-.008Z"/>'],
                         'general'      => ['label' => 'General',      'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>'],
                         'company'      => ['label' => 'Company Information', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>'],
                         'localization' => ['label' => 'Localization',  'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"/>'],
@@ -73,28 +72,77 @@
             <form wire:submit.prevent="save">
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
 
-                    {{-- ══════════════════ APPLICATION ══════════════════ --}}
-                    @if ($activeGroup === 'application')
+                    {{-- ══════════════════ GENERAL ══════════════════ --}}
+                    @if ($activeGroup === 'general')
                         <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 17.25v-.228a4.5 4.5 0 0 0-.12-1.03l-2.268-9.64a3.375 3.375 0 0 0-3.285-2.602H7.923a3.375 3.375 0 0 0-3.285 2.602l-2.268 9.64a4.5 4.5 0 0 0-.12 1.03v.228m19.5 0a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3m19.5 0a3 3 0 0 0-3-3H5.25a3 3 0 0 0-3 3m16.5 0h.008v.008h-.008v-.008Zm-3 0h.008v.008h-.008v-.008Z"/>
+                            <div class="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
                                 </svg>
                             </div>
                             <div>
-                                <h2 class="text-sm font-semibold text-gray-900">Application Settings</h2>
-                                <p class="text-xs text-gray-400">Runtime info and application-level controls</p>
+                                <h2 class="text-sm font-semibold text-gray-900">General Settings</h2>
+                                <p class="text-xs text-gray-400">Site identity, branding, version info and maintenance mode</p>
                             </div>
                         </div>
 
                         <div class="px-6 py-5 space-y-5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Site Name <span class="text-red-500">*</span></label>
+                                    <input wire:model="site_name" type="text" placeholder="My App"
+                                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                                    @error('site_name') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Tagline</label>
+                                    <input wire:model="site_tagline" type="text" placeholder="Short description"
+                                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1.5">Short Name</label>
                                     <input wire:model="site_short_name" type="text" placeholder="e.g. LSK" maxlength="50"
                                         class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
                                     @error('site_short_name') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                                     <p class="text-xs text-gray-400 mt-1.5">A shorter label used where space is limited (e.g. mobile nav, browser tab).</p>
+                                </div>
+                            </div>
+
+                            {{-- Branding --}}
+                            <div class="border-t border-gray-100 pt-4">
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Branding</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <x-media-picker-field
+                                        field="site_logo"
+                                        :value="$site_logo"
+                                        label="Logo (Normal)"
+                                        type="image"
+                                        placeholder="Select logo" />
+                                    <x-media-picker-field
+                                        field="site_logo_black"
+                                        :value="$site_logo_black"
+                                        label="Logo (Black)"
+                                        type="image"
+                                        placeholder="Select black logo" />
+                                    <x-media-picker-field
+                                        field="site_logo_white"
+                                        :value="$site_logo_white"
+                                        label="Logo (White)"
+                                        type="image"
+                                        placeholder="Select white logo" />
+                                    <x-media-picker-field
+                                        field="site_logo_symbol"
+                                        :value="$site_logo_symbol"
+                                        label="Logo (Symbol / Icon)"
+                                        type="image"
+                                        placeholder="Select symbol/icon" />
+                                    <x-media-picker-field
+                                        field="site_favicon"
+                                        :value="$site_favicon"
+                                        label="Favicon"
+                                        type="image"
+                                        placeholder="Select favicon" />
                                 </div>
                             </div>
 
@@ -149,75 +197,6 @@
                                         <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform
                                             {{ $maintenance_mode ? 'translate-x-6' : 'translate-x-1' }}"></span>
                                     </button>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-
-                    {{-- ══════════════════ GENERAL ══════════════════ --}}
-                    @if ($activeGroup === 'general')
-                        <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h2 class="text-sm font-semibold text-gray-900">General Settings</h2>
-                                <p class="text-xs text-gray-400">Site identity and branding</p>
-                            </div>
-                        </div>
-
-                        <div class="px-6 py-5 space-y-5">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Site Name <span class="text-red-500">*</span></label>
-                                    <input wire:model="site_name" type="text" placeholder="My App"
-                                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                                    @error('site_name') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Tagline</label>
-                                    <input wire:model="site_tagline" type="text" placeholder="Short description"
-                                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                                </div>
-                            </div>
-
-                            {{-- Branding --}}
-                            <div class="border-t border-gray-100 pt-4">
-                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Branding</p>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <x-media-picker-field
-                                        field="site_logo"
-                                        :value="$site_logo"
-                                        label="Logo (Normal)"
-                                        type="image"
-                                        placeholder="Select logo" />
-                                    <x-media-picker-field
-                                        field="site_logo_black"
-                                        :value="$site_logo_black"
-                                        label="Logo (Black)"
-                                        type="image"
-                                        placeholder="Select black logo" />
-                                    <x-media-picker-field
-                                        field="site_logo_white"
-                                        :value="$site_logo_white"
-                                        label="Logo (White)"
-                                        type="image"
-                                        placeholder="Select white logo" />
-                                    <x-media-picker-field
-                                        field="site_logo_symbol"
-                                        :value="$site_logo_symbol"
-                                        label="Logo (Symbol / Icon)"
-                                        type="image"
-                                        placeholder="Select symbol/icon" />
-                                    <x-media-picker-field
-                                        field="site_favicon"
-                                        :value="$site_favicon"
-                                        label="Favicon"
-                                        type="image"
-                                        placeholder="Select favicon" />
                                 </div>
                             </div>
                         </div>
