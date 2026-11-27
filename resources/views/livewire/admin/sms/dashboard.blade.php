@@ -57,15 +57,13 @@
             <p class="text-xs text-gray-400">Verify the active gateway is working correctly</p>
         </div>
         <div class="px-6 py-5 space-y-4">
-            <div class="flex flex-col sm:flex-row gap-3">
-                <input wire:model="testNumber" type="text" placeholder="+8801XXXXXXXXX" autocomplete="off"
-                    class="flex-1 rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            <div class="flex flex-col sm:flex-row sm:items-start gap-3">
+                <x-phone-input code="testCountryCode" phone="testNumber" placeholder="01XXXXXXXXX" class="flex-1" />
                 <button wire:click="sendTestSms" type="button"
                     class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 whitespace-nowrap">
                     Send Test SMS
                 </button>
             </div>
-            @error('testNumber') <p class="text-xs text-red-500 -mt-2">{{ $message }}</p> @enderror
 
             <div class="flex flex-wrap gap-2 pt-1">
                 <button wire:click="testConnection" type="button"

@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             SmsTemplateSeeder::class,
             EmailTemplateSeeder::class,
             NotificationEventSeeder::class,
+            ProfileTypeSeeder::class,
         ]);
         User::factory()->create([
             'name' => 'superadmin',

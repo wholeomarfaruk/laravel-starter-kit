@@ -109,6 +109,30 @@ class User extends Authenticatable
         return $this->belongsTo(File::class, 'cover_photo_id');
     }
 
+    /** "+880 01711000000" — for display. */
+    public function fullPhone(): ?string
+    {
+        return \App\Support\PhoneNumber::display($this->country_code, $this->phone);
+    }
+
+    /** "+8801711000000" — what SMS / WhatsApp gateways receive. */
+    public function phoneE164(): ?string
+    {
+        return phone_e164($this->country_code, $this->phone);
+    }
+
+    /** Used by notification channels that route by phone. */
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->phoneE164();
+    }
+
+    /** Master profile linked to this login account (if any). */
+    public function profile()
+    {
+        return $this->hasOne(Profile::class);
+    }
+
     // User has many panels
     public function panels()
     {

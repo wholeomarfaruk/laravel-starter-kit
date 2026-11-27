@@ -37,6 +37,12 @@ class AppServiceProvider extends ServiceProvider
         $this->registerActivityTracking();
         $this->registerAuthListeners();
         $this->registerNotificationListeners();
+        // Worker heartbeat + processed/failed counters for Advance → Queue Setup.
+        \App\Services\QueueHealthService::listen();
+
+        // Re-run the panel + account-status check on every Livewire request
+        // (/livewire/update doesn't pass through the page route's middleware).
+        \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\PanelMiddleware::class]);
         $this->configureMailFromSettings();
 
         // Admins must always be able to reach the panel to turn maintenance mode
@@ -52,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
         // in App\Http\Middleware\PreventPublicMaintenanceForStaff (routes/web.php),
         // which runs later, after sessions/auth are resolved.
         PreventRequestsDuringMaintenance::except([
-            'admin/*', 'livewire/*', 'login', 'two-factor-challenge', '/',
+            'admin/*', 'livewire/*', 'login', 'two-factor-challenge', 'two-factor-otp', '/',
         ]);
     }
 

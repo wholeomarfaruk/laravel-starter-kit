@@ -2,9 +2,13 @@
     Phone Code Picker
     @param string $wireProperty  — Livewire property name to bind (e.g. 'newUserCountryCode')
     @param string $inputClass    — extra classes for the trigger button (optional)
+    @param Collection $countries — optional; defaults to PhoneNumber::countries() (cached)
+
+    Prefer <x-phone-input code="…" phone="…" /> for a complete code + number field.
 --}}
 @php
-    $countriesJson = $countries->map(fn($c) => [
+    $countries = $countries ?? \App\Support\PhoneNumber::countries();
+    $countriesJson = $countries->whereNotNull('phone_code')->unique('phone_code')->map(fn($c) => [
         'id'   => $c->id,
         'name' => $c->name,
         'code' => (string) $c->phone_code,

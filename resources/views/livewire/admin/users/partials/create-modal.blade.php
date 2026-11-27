@@ -206,6 +206,29 @@
                     </div>
                 </div>
 
+                {{-- ── Master profile ── --}}
+                @can('profile.create')
+                @if($loginProfileTypes->isNotEmpty())
+                <div class="px-6 py-5 border-t border-gray-100">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Master Profile <span class="normal-case font-normal text-gray-400">(optional)</span></p>
+                    <p class="text-xs text-gray-400 mb-3">Also create a business profile for this login — e.g. an Employee record with its own code.</p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($loginProfileTypes as $profileType)
+                            @php $picked = in_array($profileType->id, $newUserProfileTypes, true); @endphp
+                            <button type="button" wire:click="toggleNewUserProfileType({{ $profileType->id }})"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition
+                                    {{ $picked ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-indigo-400 hover:text-indigo-600' }}">
+                                <i class="{{ \App\Support\ProfileTypeAppearance::icon($profileType->icon) }}"></i>
+                                {{ $profileType->name }}
+                                <span class="font-mono opacity-70">{{ $profileType->code_prefix }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                    @error('newUserProfileTypes') <p class="text-xs text-red-500 mt-1.5">{{ $message }}</p> @enderror
+                </div>
+                @endif
+                @endcan
+
             </form>
         </div>
 

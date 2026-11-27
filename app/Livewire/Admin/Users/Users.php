@@ -2,13 +2,18 @@
 
 namespace App\Livewire\Admin\Users;
 
+use App\Enums\User\Status;
 use App\Livewire\Traits\WithMediaPicker;
 use App\Models\Country;
 use App\Models\Gender;
 use App\Models\Panel;
+use App\Models\Profile;
+use App\Models\ProfileType;
 use App\Models\User;
+use App\Services\ProfileService;
 use App\Services\UserService;
 use Illuminate\Support\Facades\Password;
+use InvalidArgumentException;
 use Livewire\Component;
 use Spatie\Permission\Models\Role;
 
@@ -34,6 +39,14 @@ class Users extends Component
     public string $filterRole     = '';
     public string $filterPanel    = '';
     public string $filterVerified = '';
+    public string $filterProfile  = '';   // '' | 'none' | 'any' | profile type slug
+    public string $filterStatus   = '';   // '' | user status value
+
+    /* Master profile integration */
+    public array  $newUserProfileTypes = [];  // create a profile with these types on "Add User"
+    public string $accountStatus       = '';
+    public array  $profileTypeIds      = [];  // view modal: types for "Create profile"
+    public string $linkProfileId       = '';  // view modal: link an existing profile
     public $panels;
     public $countries;
     public $genders;
@@ -55,6 +68,7 @@ class Users extends Component
         $this->panels    = Panel::all();
         $this->countries = Country::active()->orderBy('name')->get()->unique('phone_code')->values();
         $this->genders   = Gender::active()->get();
+        $this->newUserCountryCode = (string) default_phone_code();
     }
 
     public function mediaSelected($field, $id): void
@@ -68,6 +82,7 @@ class Users extends Component
 
         if ($field === 'avatar_id' && $this->user) {
             $this->user->update(['avatar_id' => $this->avatar_id]);
+            app(ProfileService::class)->syncProfileFromUser($this->user);
 
             activity('users')
                 ->causedBy(auth()->user())
@@ -147,12 +162,12 @@ class Users extends Component
 
     public function clearFilters(): void
     {
-        $this->reset(['search', 'filterRole', 'filterPanel', 'filterVerified']);
+        $this->reset(['search', 'filterRole', 'filterPanel', 'filterVerified', 'filterProfile', 'filterStatus']);
     }
 
     public function render(): mixed
     {
-        $this->users = User::with('roles', 'panels', 'avatar')
+        $this->users = User::with('roles', 'panels', 'avatar', 'profile.types')
             ->when($this->search, fn($q) => $q
                 ->where(fn($s) => $s
                     ->where('name', 'LIKE', "%{$this->search}%")
@@ -163,10 +178,24 @@ class Users extends Component
             ->when($this->filterPanel, fn($q) => $q->whereHas('panels', fn($p) => $p->where('panels.id', (int) $this->filterPanel)))
             ->when($this->filterVerified === 'verified', fn($q) => $q->whereNotNull('email_verified_at'))
             ->when($this->filterVerified === 'unverified', fn($q) => $q->whereNull('email_verified_at'))
+            ->when($this->filterProfile === 'none', fn($q) => $q->whereDoesntHave('profile'))
+            ->when($this->filterProfile === 'any', fn($q) => $q->whereHas('profile'))
+            ->when(! in_array($this->filterProfile, ['', 'none', 'any'], true),
+                fn($q) => $q->whereHas('profile', fn($p) => $p->ofType($this->filterProfile)))
+            ->when($this->filterStatus !== '', fn($q) => $q->where('status', $this->filterStatus))
             ->latest()
             ->get();
 
-        return view('livewire.admin.users.users')->layout('layouts.admin.admin');
+        $canProfiles = auth()->user()->can('profile.edit') || auth()->user()->can('profile.create');
+
+        return view('livewire.admin.users.users', [
+            'profileTypes'      => ProfileType::active()->ordered()->get(),
+            'loginProfileTypes' => ProfileType::active()->where('allow_login', true)->ordered()->get(),
+            'statuses'          => Status::cases(),
+            'linkableProfiles'  => $this->viewModal && $this->user && ! $this->user->profile && $canProfiles
+                ? app(ProfileService::class)->linkableProfiles()
+                : collect(),
+        ])->layout('layouts.admin.admin');
     }
 
     public function deleteUser(int $id, UserService $userService): void
@@ -196,7 +225,7 @@ class Users extends Component
 
     public function viewUser(int $id, UserService $userService): void
     {
-        $user = User::with('panels', 'roles')->find($id);
+        $user = User::with('panels', 'roles', 'profile.types')->find($id);
 
         if (! $user) {
             abort(404);
@@ -211,9 +240,13 @@ class Users extends Component
         $this->editPassword = '';
         $this->editGender      = $user->gender ?? '';
         $this->editPhone       = $user->phone ?? '';
-        $this->editCountryCode = $user->country_code ?? '';
+        $this->editCountryCode = $user->country_code ?: (string) default_phone_code();
         $this->editAddress     = $user->address ?? '';
         $this->editBio         = $user->bio ?? '';
+        $this->accountStatus   = $user->status?->value ?? Status::ACTIVE->value;
+        $this->profileTypeIds  = [];
+        $this->linkProfileId   = '';
+        $this->resetValidation();
         $this->viewModal    = true;
     }
 
@@ -225,6 +258,7 @@ class Users extends Component
 
         $this->avatar_id = null;
         $this->user->update(['avatar_id' => null]);
+        app(ProfileService::class)->syncProfileFromUser($this->user);
 
         activity('users')
             ->causedBy(auth()->user())
@@ -246,8 +280,8 @@ class Users extends Component
             'editEmail'       => 'required|email|unique:users,email,' . $this->user->id,
             'editPassword'    => 'nullable|min:8',
             'editGender'      => 'nullable|exists:genders,slug',
-            'editPhone'       => 'nullable|string|max:20',
-            'editCountryCode' => 'nullable|exists:countries,phone_code',
+            'editPhone'       => ['nullable', 'string', 'max:20', 'regex:/^[0-9\s\-().]+$/'],
+            'editCountryCode' => 'nullable|required_with:editPhone|exists:countries,phone_code',
             'editAddress'     => 'nullable|max:500',
             'editBio'         => 'nullable|max:1000',
         ]);
@@ -270,7 +304,7 @@ class Users extends Component
             'email'        => $this->editEmail,
             'gender'       => $this->editGender ?: null,
             'phone'        => $this->editPhone ?: null,
-            'country_code' => $this->editCountryCode ?: null,
+            'country_code' => $this->editPhone !== '' ? ($this->editCountryCode ?: null) : null,
             'address'      => $this->editAddress ?: null,
             'bio'          => $this->editBio ?: null,
         ];
@@ -294,7 +328,7 @@ class Users extends Component
             'email'        => $this->editEmail,
             'gender'       => $this->editGender ?: null,
             'phone'        => $this->editPhone ?: null,
-            'country_code' => $this->editCountryCode ?: null,
+            'country_code' => $this->editPhone !== '' ? ($this->editCountryCode ?: null) : null,
             'address'      => $this->editAddress ?: null,
             'bio'          => $this->editBio ?: null,
         ];
@@ -319,7 +353,9 @@ class Users extends Component
                 ->log("User \"{$this->user->name}\" was updated");
         }
 
-        $this->user         = $this->user->fresh(['roles', 'panels']);
+        app(ProfileService::class)->syncProfileFromUser($this->user);
+
+        $this->user         = $this->user->fresh(['roles', 'panels', 'profile.types']);
         $this->editPassword = '';
 
         $this->dispatch('toast', ['type' => 'success', 'message' => 'User updated successfully']);
@@ -423,6 +459,149 @@ class Users extends Component
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Phone verification removed']);
     }
 
+    /* ───────────────────────── Account status ───────────────────────── */
+
+    public function updatedAccountStatus(string $value): void
+    {
+        if (! $this->user || ! ($status = Status::tryFrom($value))) {
+            return;
+        }
+
+        $old = $this->user->status?->value;
+
+        if (! auth()->user()->can('user.edit')) {
+            $this->accountStatus = $old ?? Status::ACTIVE->value;
+            abort(403);
+        }
+
+        if (! $status->isActive() && $this->user->is(auth()->user())) {
+            $this->accountStatus = $old ?? Status::ACTIVE->value;
+            $this->dispatch('toast', ['type' => 'error', 'message' => "You can't deactivate your own account"]);
+            return;
+        }
+
+        if (! app(UserService::class)->setStatus($this->user, $status)) {
+            $this->accountStatus = $old ?? Status::ACTIVE->value;
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Superadmin account cannot be deactivated']);
+            return;
+        }
+
+        activity('users')
+            ->causedBy(auth()->user())
+            ->performedOn($this->user)
+            ->withProperties(['old' => ['status' => $old], 'attributes' => ['status' => $status->value]])
+            ->event('updated')
+            ->log("Account status of \"{$this->user->name}\" changed to {$status->label()}");
+
+        $this->user = $this->user->fresh(['roles', 'panels', 'profile.types']);
+        $this->dispatch('toast', [
+            'type'    => 'success',
+            'message' => $status->isActive() ? 'Account activated — user can sign in' : "Account {$status->label()} — sign-in blocked",
+        ]);
+    }
+
+    /* ───────────────────────── Two-step sign-in ───────────────────────── */
+
+    /** Unlock a user who lost their phone / email access. */
+    public function resetTwoFactor(): void
+    {
+        abort_unless(auth()->user()->can('user.edit'), 403);
+        if (! $this->user) {
+            return;
+        }
+
+        app(\App\Services\Otp\TwoFactorService::class)->disable($this->user);
+
+        $this->user = $this->user->fresh(['roles', 'panels', 'profile.types']);
+        $this->dispatch('toast', ['type' => 'success', 'message' => 'Two-step sign-in reset — the user can set it up again']);
+    }
+
+    /* ───────────────────────── Master profile ───────────────────────── */
+
+    public function toggleProfileType(int $typeId): void
+    {
+        $this->profileTypeIds = in_array($typeId, $this->profileTypeIds, true)
+            ? array_values(array_diff($this->profileTypeIds, [$typeId]))
+            : [...$this->profileTypeIds, $typeId];
+    }
+
+    public function toggleNewUserProfileType(int $typeId): void
+    {
+        $this->newUserProfileTypes = in_array($typeId, $this->newUserProfileTypes, true)
+            ? array_values(array_diff($this->newUserProfileTypes, [$typeId]))
+            : [...$this->newUserProfileTypes, $typeId];
+    }
+
+    public function createUserProfile(ProfileService $profileService): void
+    {
+        abort_unless(auth()->user()->can('profile.create'), 403);
+        if (! $this->user) {
+            return;
+        }
+
+        $this->validate([
+            'profileTypeIds'   => 'required|array|min:1',
+            'profileTypeIds.*' => 'integer|exists:profile_types,id',
+        ], [
+            'profileTypeIds.required' => 'Pick at least one profile type.',
+            'profileTypeIds.min'      => 'Pick at least one profile type.',
+        ]);
+
+        try {
+            $profile = $profileService->createForUser($this->user, $this->profileTypeIds);
+        } catch (InvalidArgumentException $e) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+            return;
+        }
+
+        $this->profileTypeIds = [];
+        $this->user = $this->user->fresh(['roles', 'panels', 'profile.types']);
+        $this->dispatch('toast', ['type' => 'success', 'message' => 'Profile created — ' . $profile->types->pluck('pivot.code')->join(', ')]);
+    }
+
+    public function linkUserProfile(ProfileService $profileService): void
+    {
+        abort_unless(auth()->user()->can('profile.edit'), 403);
+        if (! $this->user) {
+            return;
+        }
+
+        $this->validate(
+            ['linkProfileId' => 'required|exists:profiles,id'],
+            ['linkProfileId.required' => 'Select a profile to link.']
+        );
+
+        $profile = Profile::whereNull('user_id')->find((int) $this->linkProfileId);
+        if (! $profile) {
+            $this->addError('linkProfileId', 'That profile is already linked to another user.');
+            return;
+        }
+
+        try {
+            $profileService->linkUser($profile, $this->user);
+        } catch (InvalidArgumentException $e) {
+            $this->addError('linkProfileId', $e->getMessage());
+            return;
+        }
+
+        $this->linkProfileId = '';
+        $this->user = $this->user->fresh(['roles', 'panels', 'profile.types']);
+        $this->dispatch('toast', ['type' => 'success', 'message' => "Linked to profile \"{$profile->display_name}\""]);
+    }
+
+    public function unlinkUserProfile(ProfileService $profileService): void
+    {
+        abort_unless(auth()->user()->can('profile.edit'), 403);
+        $profile = $this->user?->profile;
+        if (! $profile) {
+            return;
+        }
+
+        $profileService->unlinkUser($profile);
+        $this->user = $this->user->fresh(['roles', 'panels', 'profile.types']);
+        $this->dispatch('toast', ['type' => 'success', 'message' => 'Profile unlinked — the profile itself was kept']);
+    }
+
     public function registerUser(UserService $userService): void
     {
         $this->validate([
@@ -430,11 +609,13 @@ class Users extends Component
             'newUserEmail'       => 'required|email|unique:users,email',
             'newUserPassword'    => 'required|min:8',
             'newUserGender'      => 'nullable|exists:genders,slug',
-            'newUserPhone'       => 'nullable|string|max:20',
-            'newUserCountryCode' => 'nullable|exists:countries,phone_code',
+            'newUserPhone'       => ['nullable', 'string', 'max:20', 'regex:/^[0-9\s\-().]+$/'],
+            'newUserCountryCode' => 'nullable|required_with:newUserPhone|exists:countries,phone_code',
             'newUserRole'        => 'nullable|exists:roles,name',
             'newUserAddress'     => 'nullable|max:500',
             'newUserBio'         => 'nullable|max:1000',
+            'newUserProfileTypes'   => 'array',
+            'newUserProfileTypes.*' => 'integer|exists:profile_types,id',
         ]);
 
         $user = $userService->create([
@@ -443,7 +624,7 @@ class Users extends Component
             'password'     => $this->newUserPassword,
             'gender'       => $this->newUserGender ?: null,
             'phone'        => $this->newUserPhone ?: null,
-            'country_code' => $this->newUserCountryCode ?: null,
+            'country_code' => $this->newUserPhone !== '' ? ($this->newUserCountryCode ?: null) : null,
             'address'      => $this->newUserAddress ?: null,
             'bio'          => $this->newUserBio ?: null,
         ]);
@@ -454,6 +635,11 @@ class Users extends Component
 
         if (! empty($this->newUserPanels)) {
             $user->panels()->sync($this->newUserPanels);
+        }
+
+        // Optional master profile (Customer, Employee, ...) linked to the new login.
+        if (! empty($this->newUserProfileTypes) && auth()->user()->can('profile.create')) {
+            app(ProfileService::class)->createForUser($user, $this->newUserProfileTypes);
         }
 
         activity('users')
@@ -472,7 +658,9 @@ class Users extends Component
             'newUserName', 'newUserEmail', 'newUserPassword',
             'newUserGender', 'newUserPhone', 'newUserCountryCode',
             'newUserRole', 'newUserPanels', 'newUserAddress', 'newUserBio',
+            'newUserProfileTypes',
         ]);
+        $this->newUserCountryCode = (string) default_phone_code();
         $this->UserModal = false;
         $this->dispatch('toast', ['type' => 'success', 'message' => 'User created successfully']);
     }

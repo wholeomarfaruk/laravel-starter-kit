@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\User\Status;
 use App\Events\UserRegistered;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
@@ -68,11 +70,42 @@ class UserService
         $user->panels()->sync($panelId);
     }
 
+    /**
+     * Change the account status. Anything other than "active" blocks sign-in
+     * (FortifyServiceProvider) and ends open sessions immediately.
+     */
+    public function setStatus(User $user, Status $status): bool
+    {
+        if ($user->hasRole('superadmin') && ! $status->isActive()) {
+            return false;
+        }
+
+        $user->update(['status' => $status]);
+
+        if (! $status->isActive()) {
+            // Invalidate "remember me" cookies (they log in without a password check).
+            $user->setRememberToken(\Illuminate\Support\Str::random(60));
+            $user->saveQuietly();
+
+            // Database sessions can be killed right away; for other drivers
+            // PanelMiddleware signs the user out on their next request.
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            }
+        }
+
+        return true;
+    }
+
     public function delete(User $user): bool
     {
         if ($user->hasRole('superadmin')) {
             return false;
         }
+
+        // Users are soft-deleted, so the FK's nullOnDelete never fires —
+        // detach the master profile explicitly (the profile itself stays).
+        $user->profile()->update(['user_id' => null]);
 
         $user->delete();
         return true;

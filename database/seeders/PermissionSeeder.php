@@ -75,6 +75,21 @@ class PermissionSeeder extends Seeder
             ['id' => 34, 'name' => 'notification_configuration.view'],
             ['id' => 35, 'name' => 'notification_configuration.manage'],
 
+            //master profiles
+            ['id' => 36, 'name' => 'profile.view'],
+            ['id' => 37, 'name' => 'profile.create'],
+            ['id' => 38, 'name' => 'profile.edit'],
+            ['id' => 39, 'name' => 'profile.delete'],
+            ['id' => 40, 'name' => 'profile.login_manage'],
+            ['id' => 41, 'name' => 'profile_type.view'],
+            ['id' => 42, 'name' => 'profile_type.manage'],
+
+            //advance: media & queue
+            ['id' => 43, 'name' => 'media_settings.view'],
+            ['id' => 44, 'name' => 'media_settings.manage'],
+            ['id' => 45, 'name' => 'queue_setup.view'],
+            ['id' => 46, 'name' => 'queue_setup.manage'],
+
         ];
         foreach ($permissions as $permission) {
             // Permission::create(['name' => $permission]);

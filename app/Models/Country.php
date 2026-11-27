@@ -21,6 +21,13 @@ class Country extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Dial-code pickers read a cached country list.
+        static::saved(fn () => \App\Support\PhoneNumber::forgetCountries());
+        static::deleted(fn () => \App\Support\PhoneNumber::forgetCountries());
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

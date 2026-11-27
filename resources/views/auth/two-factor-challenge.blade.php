@@ -86,6 +86,25 @@
                     </button>
                 </div>
             </form>
+
+            {{-- Fallback: lost phone → emailed / texted code (Site Settings → Security) --}}
+            @php
+                $challengeUser = session('login.id') ? \App\Models\User::find(session('login.id')) : null;
+                $fallbackChannels = $challengeUser && \App\Support\SecuritySettings::allowFallback()
+                    ? app(\App\Services\Otp\OtpService::class)->availableChannels($challengeUser)
+                    : [];
+            @endphp
+            @if($fallbackChannels)
+                <div class="px-6 pb-5 -mt-1 space-y-1.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">No access to your app?</p>
+                    @foreach($fallbackChannels as $fallback)
+                        <a href="{{ route('two-factor.otp', ['via' => $fallback]) }}"
+                            class="block text-xs text-gray-600 hover:text-indigo-600">
+                            Send a one-time code {{ $fallback === 'sms' ? 'by SMS' : 'by email' }} instead
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <p class="text-center text-xs text-gray-400 mt-6">{{ $siteName }} &copy; {{ date('Y') }}</p>

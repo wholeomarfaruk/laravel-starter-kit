@@ -58,8 +58,9 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Default Country Code</label>
-                        <input wire:model="default_country_code" type="text" placeholder="+880" autocomplete="off"
-                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                        @include('livewire.admin.users.partials._phone-code-picker', ['wireProperty' => 'default_country_code'])
+                        <p class="text-xs text-gray-400 mt-1">Added to local numbers (e.g. 01711…) before sending.</p>
+                        @error('default_country_code') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Timeout (seconds)</label>

@@ -9,6 +9,14 @@ Route::get('/dashboard', \App\Livewire\Admin\Dashboard\Dashboard::class)->name('
 //user managements
 Route::get('/users', App\Livewire\Admin\Users\Users::class)->name('users');
 
+// Master profiles (customers, employees, vendors, owners, …)
+Route::prefix('profiles')->name('profiles.')->group(function () {
+    Route::get('/', App\Livewire\Admin\Profiles\ProfileList::class)->name('index');
+    Route::get('/types', App\Livewire\Admin\Profiles\ProfileTypes::class)->name('types');
+    Route::get('/create', App\Livewire\Admin\Profiles\ProfileForm::class)->name('create');
+    Route::get('/{profile}/edit', App\Livewire\Admin\Profiles\ProfileForm::class)->name('edit');
+});
+
 // Profile and Settings
 Route::get('/profile', App\Livewire\Admin\Profile\Profile::class)->name('profile');
 Route::get('/settings', App\Livewire\Admin\Settings\Settings::class)->name('settings');
@@ -33,6 +41,8 @@ Route::get('/site-settings/company/print', CompanyPrintController::class)->name(
 Route::get('/settings/advance/developer-tools', App\Livewire\Admin\DeveloperTools\DeveloperTools::class)->name('settings.advance.developer-tools');
 Route::get('/settings/advance/system-health', App\Livewire\Admin\Advance\SystemHealth::class)->name('settings.advance.system-health');
 Route::get('/settings/advance/license-configuration', App\Livewire\Admin\Advance\LicenseConfiguration::class)->name('settings.advance.license-configuration');
+Route::get('/settings/advance/media', App\Livewire\Admin\Advance\MediaSettings::class)->name('settings.advance.media');
+Route::get('/settings/advance/queue-setup', App\Livewire\Admin\Advance\QueueSetup::class)->name('settings.advance.queue-setup');
 
 Route::prefix('settings/advance/sms-configuration')->name('settings.advance.sms-configuration.')->group(function () {
     Route::get('/', App\Livewire\Admin\Sms\Dashboard::class)->name('dashboard');

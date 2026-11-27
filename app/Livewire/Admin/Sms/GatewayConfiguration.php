@@ -47,6 +47,8 @@ class GatewayConfiguration extends Component
             abort(403, 'Unauthorized action.');
         }
 
+        $this->validate(['default_country_code' => 'nullable|exists:countries,phone_code']);
+
         SmsGatewayConfig::query()->update(['is_active' => false]);
 
         SmsGatewayConfig::forDriver($this->selectedGateway)->update([

@@ -6,12 +6,19 @@ use App\Models\SmsGatewayConfig;
 use App\Models\SmsLog;
 use App\Sms\DTO\SmsMessage;
 use App\Sms\SmsManager;
+use App\Support\PhoneNumber;
 use Livewire\Component;
 
 class Dashboard extends Component
 {
+    public string $testCountryCode = '';
     public string $testNumber = '';
     public ?array $lastResult = null;
+
+    public function mount(): void
+    {
+        $this->testCountryCode = (string) (PhoneNumber::gatewayDefaultCode() ?? default_phone_code());
+    }
 
     public function testConnection(): void
     {
@@ -25,10 +32,15 @@ class Dashboard extends Component
     {
         $this->guardManage();
 
-        $this->validate(['testNumber' => ['required', 'string']]);
+        $this->validate([
+            'testCountryCode' => ['nullable', 'exists:countries,phone_code'],
+            'testNumber'      => ['required', 'string', 'max:30', 'regex:/^\+?[0-9\s\-().]+$/'],
+        ]);
+
+        $to = PhoneNumber::e164($this->testCountryCode, $this->testNumber) ?? $this->testNumber;
 
         $driverKey = SmsGatewayConfig::active()?->driver_key ?? config('sms.default');
-        $response = app(SmsManager::class)->sendNow(new SmsMessage($this->testNumber, 'This is a test message from your SMS gateway.'), $driverKey);
+        $response = app(SmsManager::class)->sendNow(new SmsMessage($to, 'This is a test message from your SMS gateway.'), $driverKey);
         $this->recordResult('Send Test SMS', $response->toArray());
     }
 

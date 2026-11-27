@@ -13,7 +13,7 @@ class SmsTemplateSeeder extends Seeder
             [
                 'key' => 'otp',
                 'label' => 'OTP Verification',
-                'body' => 'Your verification code is {code}. It will expire in 5 minutes.',
+                'body' => 'Your verification code is {code}. It will expire in {minutes} minutes.',
             ],
             [
                 'key' => 'welcome',

@@ -64,7 +64,7 @@ class SendNotificationChannelJob implements ShouldQueue
     protected function recipientLabel(): string
     {
         return match ($this->channel) {
-            'sms' => (string) ($this->recipient->phone ?? $this->recipient->email),
+            'sms' => (string) ($this->recipient->phoneE164() ?? $this->recipient->email),
             default => $this->recipient->email,
         };
     }
@@ -86,7 +86,9 @@ class SendNotificationChannelJob implements ShouldQueue
 
     protected function sendSms(): ?string
     {
-        if (! $this->recipient->phone) {
+        // Stored as country_code + national number → send in international form.
+        $to = $this->recipient->phoneE164();
+        if (! $to) {
             return null;
         }
 
@@ -100,7 +102,7 @@ class SendNotificationChannelJob implements ShouldQueue
             return null;
         }
 
-        $response = app(SmsManager::class)->send($this->recipient->phone, $message, $this->eventKey);
+        $response = app(SmsManager::class)->send($to, $message, $this->eventKey);
 
         return $response->provider;
     }

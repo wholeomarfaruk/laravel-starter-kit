@@ -40,7 +40,7 @@ class BulkSmsBdDriver implements SmsGatewayInterface
             $response = $this->client()->post('/smsapi', [
                 'api_key' => $this->apiKey,
                 'senderid' => $message->senderId ?: $this->senderId,
-                'number' => $message->to,
+                'number' => ltrim($message->to, '+'), // expects 8801XXXXXXXXX
                 'message' => $message->message,
             ]);
         } catch (\Throwable $e) {

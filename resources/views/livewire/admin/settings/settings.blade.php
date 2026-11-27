@@ -112,7 +112,12 @@
             </div>
 
 
-            {{-- Two-Factor Authentication --}}
+            {{-- Two-step sign-in: email / SMS one-time codes --}}
+            <div class="bg-white border border-gray-200 rounded-lg p-6">
+                @livewire('admin.security.two-factor-codes')
+            </div>
+
+            {{-- Two-Factor Authentication (authenticator app) --}}
             <div class="bg-white border border-gray-200 rounded-lg p-6">
 
                 @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::twoFactorAuthentication()))

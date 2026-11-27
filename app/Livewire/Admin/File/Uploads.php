@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\File;
 use App\Livewire\Traits\WithMediaPicker;
 use App\Models\File;
 use App\Models\FileItem;
+use App\Services\Media\ThumbnailService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -89,6 +90,25 @@ class Uploads extends Component
         $this->dispatch('toast', [
             'type'    => 'success',
             'message' => 'Selected files deleted successfully.',
+        ]);
+    }
+
+    public function regenerateThumbnail(int $id): void
+    {
+        $file = File::find($id);
+        $service = app(ThumbnailService::class);
+
+        if ($file && $service->generate($file)) {
+            $this->dispatch('toast', ['type' => 'success', 'message' => 'Thumbnail regenerated.']);
+
+            return;
+        }
+
+        $this->dispatch('toast', [
+            'type' => 'error',
+            'message' => ! $service->settings()['enabled']
+                ? 'Thumbnails are turned off (Advance → Media).'
+                : 'Could not create a thumbnail for this file — see the log for details.',
         ]);
     }
 

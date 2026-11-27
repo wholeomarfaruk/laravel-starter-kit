@@ -18,7 +18,7 @@
                     <h3 class="mt-3 text-xl font-bold text-gray-900 break-words">{{ $user->name }}</h3>
                     <p class="text-sm text-gray-600 break-all">{{ $user->email }}</p>
                     @if($user->phone)
-                        <p class="text-sm text-gray-600">{{ $user->country_code }} {{ $user->phone }}</p>
+                        <p class="text-sm text-gray-600">{{ $user->fullPhone() }}</p>
                     @endif
 
                     @if($user->roles->count() > 0)

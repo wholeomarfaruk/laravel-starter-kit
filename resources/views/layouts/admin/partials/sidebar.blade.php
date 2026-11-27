@@ -72,7 +72,7 @@
         <div class="flex-1 min-h-0 px-4">
             {{-- Scrolls when expanded, and always on mobile. Collapsed desktop rail stays unclipped
                  so the hover flyout submenus (absolutely positioned) can extend past it. --}}
-            <div class="h-full pb-4 scrollbar scrollbar-thumb-gray-700 scrollbar-thin scrollbar-track-transparent"
+            <div class="h-full pb-4 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent"
                 :class="$store.sidebar.expanded ? 'overflow-y-auto' : ''">
 
                 <div class="mt-4 mb-1">
@@ -105,39 +105,68 @@
                         Uploads</h1>
                 </a>
 
-                <a href="{{ route('admin.users') }}" x-data="tooltip" x-on:mouseover="show = true"
-                    x-on:mouseleave="show = false"
-                    class="relative flex items-center hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer justify-start text-gray-400
-                    {{ Route::currentRouteName() == 'admin.users' ? 'text-gray-200 bg-gray-800' : '' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                        stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                    </svg>
-                    <h1 x-cloak x-bind:class="!$store.sidebar.expanded && show ? visibleClass : '' || !$store.sidebar.expanded ? 'sm:hidden' : ''">
-                        Users</h1>
-                </a>
+                {{-- Profiles: master profiles + login accounts (Users) --}}
+                @php
+                    $profilesActive = str_starts_with((string) Route::currentRouteName(), 'admin.profiles.')
+                        || Route::currentRouteName() === 'admin.users';
+                    $currentProfileType = request()->query('type');
+                    $sidebarProfileTypes = \App\Models\ProfileType::active()->ordered()->get(['id', 'name', 'plural_name', 'slug']);
+                @endphp
+                <div x-data="dropdown" x-init="open = {{ $profilesActive ? 'true' : 'false' }} && $store.sidebar.expanded" class="relative">
+                    <div @click="toggle('profiles')" x-data="tooltip" @mouseover="show = true"
+                        @mouseleave="show = false"
+                        class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer
+                        {{ $profilesActive ? 'text-gray-200 bg-gray-800' : '' }}"
+                        :class="{
+                            'justify-start': $store.sidebar.expanded,
+                            'sm:justify-center': !$store.sidebar.expanded
+                        }">
+                        <div class="relative flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
+                            </svg>
+                            <h1 x-cloak :class="!$store.sidebar.expanded ? (show ? visibleClass : 'sm:hidden') : ''">
+                                Profiles
+                            </h1>
+                        </div>
+                        <svg x-cloak :class="$store.sidebar.expanded ? '' : 'sm:hidden'" xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div x-cloak x-show="open" @click.outside="open=false"
+                        :class="$store.sidebar.expanded ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
+                        @can('profile.view')
+                            <a href="{{ route('admin.profiles.index') }}"
+                                class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.profiles.index' && ! $currentProfileType ? 'text-gray-200' : '' }}">
+                                All Profiles
+                            </a>
+                            @foreach($sidebarProfileTypes as $sidebarType)
+                                <a href="{{ route('admin.profiles.index', ['type' => $sidebarType->slug]) }}"
+                                    class="block hover:text-gray-200 cursor-pointer {{ $profilesActive && $currentProfileType === $sidebarType->slug ? 'text-gray-200' : '' }}">
+                                    {{ $sidebarType->pluralLabel() }}
+                                </a>
+                            @endforeach
+                        @endcan
+                        <a href="{{ route('admin.users') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.users' ? 'text-gray-200' : '' }}">
+                            Users
+                        </a>
+                        @can('profile_type.view')
+                            <a href="{{ route('admin.profiles.types') }}"
+                                class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.profiles.types' ? 'text-gray-200' : '' }}">
+                                Profile Types
+                            </a>
+                        @endcan
+                    </div>
+                </div>
 
                 <div class="mt-4 mb-1">
                     <h2 class="text-gray-500 text-md font-semibold" :class="{ 'hidden': !$store.sidebar.expanded }"
                         x-transition>Settings</h2>
                 </div>
-
-                @php
-                    $languagesActive = in_array(Route::currentRouteName(), [
-                        'admin.settings.languages', 'admin.settings.languages.create', 'admin.settings.languages.edit'
-                    ]);
-                @endphp
-                <a href="{{ route('admin.settings.languages') }}" x-data="tooltip" x-on:mouseover="show = true"
-                    x-on:mouseleave="show = false"
-                    class="relative flex items-center hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer justify-start text-gray-400
-                    {{ $languagesActive ? 'text-gray-200 bg-gray-800' : '' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802" />
-                    </svg>
-                    <h1 x-cloak x-bind:class="!$store.sidebar.expanded && show ? visibleClass : '' || !$store.sidebar.expanded ? 'sm:hidden' : ''">
-                        Languages</h1>
-                </a>
 
                 @php
                     $permissionsActive = in_array(Route::currentRouteName(), [
@@ -205,8 +234,12 @@
                 </a>
 
                 @php
-                    $advanceActive = in_array(Route::currentRouteName(), [
-                        'admin.settings.advance.developer-tools', 'admin.settings.advance.system-health', 'admin.settings.advance.license-configuration'
+                    $languagesActive = in_array(Route::currentRouteName(), [
+                        'admin.settings.languages', 'admin.settings.languages.create', 'admin.settings.languages.edit'
+                    ]);
+                    $advanceActive = $languagesActive || in_array(Route::currentRouteName(), [
+                        'admin.settings.advance.developer-tools', 'admin.settings.advance.system-health', 'admin.settings.advance.license-configuration',
+                        'admin.settings.advance.media', 'admin.settings.advance.queue-setup'
                     ]) || str_starts_with(Route::currentRouteName(), 'admin.settings.advance.sms-configuration.')
                         || str_starts_with(Route::currentRouteName(), 'admin.settings.advance.email-configuration.')
                         || str_starts_with(Route::currentRouteName(), 'admin.settings.advance.notification-configuration.');
@@ -237,6 +270,10 @@
                     </div>
                     <div x-cloak x-show="open" @click.outside="open=false"
                         :class="$store.sidebar.expanded ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
+                        <a href="{{ route('admin.settings.languages') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ $languagesActive ? 'text-gray-200' : '' }}">
+                            Languages
+                        </a>
                         @can('developer_tools.view')
                         <a href="{{ route('admin.settings.advance.developer-tools') }}"
                             class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.developer-tools' ? 'text-gray-200' : '' }}">
@@ -253,6 +290,18 @@
                         <a href="{{ route('admin.settings.advance.license-configuration') }}"
                             class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.license-configuration' ? 'text-gray-200' : '' }}">
                             License Configuration
+                        </a>
+                        @endcan
+                        @can('media_settings.view')
+                        <a href="{{ route('admin.settings.advance.media') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.media' ? 'text-gray-200' : '' }}">
+                            Media
+                        </a>
+                        @endcan
+                        @can('queue_setup.view')
+                        <a href="{{ route('admin.settings.advance.queue-setup') }}"
+                            class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.settings.advance.queue-setup' ? 'text-gray-200' : '' }}">
+                            Queue Setup
                         </a>
                         @endcan
                         @can('sms_configuration.view')

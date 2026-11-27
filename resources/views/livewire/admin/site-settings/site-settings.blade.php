@@ -13,6 +13,7 @@
                         'localization' => ['label' => 'Localization',  'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"/>'],
                         'mail'         => ['label' => 'Email',          'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>'],
                         'social'       => ['label' => 'Social Links',  'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z"/>'],
+                        'security'     => ['label' => 'Security',      'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/>'],
                         'registration' => ['label' => 'Registration',  'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z"/>'],
                     ];
                 @endphp
@@ -298,15 +299,11 @@
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Phone</label>
-                                        <input wire:model="company_phone" type="text" placeholder="+1 234 567 890"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                                        @error('company_phone') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                                        <x-phone-input code="company_phone_code" phone="company_phone" placeholder="Office number" />
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Mobile</label>
-                                        <input wire:model="company_mobile" type="text" placeholder="+1 234 567 890"
-                                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
-                                        @error('company_mobile') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                                        <x-phone-input code="company_mobile_code" phone="company_mobile" placeholder="Mobile number" />
                                     </div>
                                 </div>
                             </div>
@@ -541,6 +538,70 @@
                                     </div>
                                 @endforeach
                             </div>
+                        </div>
+                    @endif
+
+                    {{-- ══════════════════ SECURITY ══════════════════ --}}
+                    @if ($activeGroup === 'security')
+                        <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
+                                <i class="bx bx-shield-quarter text-xl text-indigo-600"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm font-semibold text-gray-900">Two-Step Sign-in</h2>
+                                <p class="text-xs text-gray-400">Email / SMS one-time codes in addition to the authenticator app. Users choose their method in Account Settings.</p>
+                            </div>
+                        </div>
+
+                        <div class="px-6 py-5 space-y-2">
+                            @foreach ([
+                                ['field' => 'two_factor_email_enabled',  'label' => 'Email codes',               'desc' => 'Users can receive sign-in codes by email.'],
+                                ['field' => 'two_factor_sms_enabled',    'label' => 'SMS codes',                 'desc' => 'Users can receive sign-in codes by SMS (needs an active SMS gateway and a phone number with country code).'],
+                                ['field' => 'two_factor_allow_fallback', 'label' => 'Allow "try another way"',   'desc' => 'On the challenge screen, users may get the code on their other channel (and authenticator-app users may request an emailed code).'],
+                                ['field' => 'two_factor_enforce_admin',  'label' => 'Require for admin panel',   'desc' => 'Admin-panel users who have not set up any method get an email code at every sign-in.'],
+                            ] as $t)
+                                @php $on = $this->{$t['field']}; @endphp
+                                <div class="flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5 {{ $on ? 'bg-gray-50' : 'bg-white' }}">
+                                    <div class="flex items-start gap-3">
+                                        <span class="inline-flex mt-0.5 text-xs font-semibold px-2 py-0.5 rounded-full {{ $on ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-500' }}">{{ $on ? 'ON' : 'OFF' }}</span>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-800">{{ $t['label'] }}</p>
+                                            <p class="text-xs text-gray-400 mt-0.5">{{ $t['desc'] }}</p>
+                                        </div>
+                                    </div>
+                                    <button wire:click="$toggle('{{ $t['field'] }}')" type="button"
+                                        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-all focus:outline-none {{ $on ? 'bg-indigo-500 ring-2 ring-indigo-200' : 'bg-gray-300' }}">
+                                        <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform {{ $on ? 'translate-x-6' : 'translate-x-1' }}"></span>
+                                    </button>
+                                </div>
+                            @endforeach
+
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+                                @foreach ([
+                                    ['field' => 'otp_length',         'label' => 'Code length',        'suffix' => 'digits',  'min' => 6,  'max' => 8],
+                                    ['field' => 'otp_ttl_minutes',    'label' => 'Code expires after', 'suffix' => 'minutes', 'min' => 1,  'max' => 30],
+                                    ['field' => 'otp_max_attempts',   'label' => 'Wrong attempts',     'suffix' => 'per code','min' => 3,  'max' => 10],
+                                    ['field' => 'otp_resend_seconds', 'label' => 'Resend wait',        'suffix' => 'seconds', 'min' => 30, 'max' => 600],
+                                ] as $n)
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-600 mb-1.5">{{ $n['label'] }}</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="number" wire:model="{{ $n['field'] }}" min="{{ $n['min'] }}" max="{{ $n['max'] }}"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                                            <span class="text-xs text-gray-400 shrink-0">{{ $n['suffix'] }}</span>
+                                        </div>
+                                        @error($n['field']) <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <p class="text-xs text-gray-400 pt-3">
+                                Codes are single-use and stored hashed. At most {{ \App\Support\SecuritySettings::MAX_SENDS }} codes per user every
+                                {{ \App\Support\SecuritySettings::SEND_WINDOW / 60 }} minutes. Message text comes from the
+                                <a href="{{ route('admin.settings.advance.email-configuration.templates') }}" class="text-indigo-600 hover:underline">email</a> and
+                                <a href="{{ route('admin.settings.advance.sms-configuration.templates') }}" class="text-indigo-600 hover:underline">SMS</a> "otp" templates
+                                (placeholders <code>{code}</code>, <code>{minutes}</code>, <code>{name}</code>).
+                            </p>
                         </div>
                     @endif
 

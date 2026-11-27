@@ -19,6 +19,10 @@ class CompanyPrintController extends Controller
 
         $country = $company['country_id'] ? Country::find($company['country_id']) : null;
 
+        // Show numbers with their dial code ("+880 01711…").
+        $company['phone'] = phone_display(Setting::get('company_phone_code', null, 'company'), $company['phone']);
+        $company['mobile'] = phone_display(Setting::get('company_mobile_code', null, 'company'), $company['mobile']);
+
         return view('admin.company-print', [
             'company' => $company,
             'country' => $country,

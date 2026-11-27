@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\Currency;
 use App\Models\Language;
 use App\Models\Setting;
+use App\Support\SecuritySettings;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,9 @@ class SiteSettings extends Component
     public string $company_name          = '';
     public string $company_legal_name    = '';
     public string $company_email         = '';
+    public string $company_phone_code    = '';
     public string $company_phone         = '';
+    public string $company_mobile_code   = '';
     public string $company_mobile        = '';
     public string $company_website       = '';
     public string $company_address       = '';
@@ -78,6 +81,15 @@ class SiteSettings extends Component
     public bool $restrict_by_country   = false;
     public bool $require_email_verify  = false;
 
+    // Security — two-step sign-in (email / SMS one-time codes)
+    public bool $two_factor_email_enabled  = true;
+    public bool $two_factor_sms_enabled    = true;
+    public bool $two_factor_allow_fallback = true;
+    public bool $two_factor_enforce_admin  = false;
+    public $otp_length         = 6;   // untyped: an emptied number input must reach validation (Livewire would reset a typed int)
+    public $otp_ttl_minutes    = 5;
+    public $otp_max_attempts   = 5;
+    public $otp_resend_seconds = 60;
     /** @var array<int, string> */
     public array $timezoneOptions = [];
 
@@ -153,8 +165,10 @@ class SiteSettings extends Component
                 'company_name'       => 'required|string|max:150',
                 'company_legal_name' => 'nullable|string|max:150',
                 'company_email'      => 'nullable|email|max:150',
-                'company_phone'      => 'nullable|string|max:30',
-                'company_mobile'     => 'nullable|string|max:30',
+                'company_phone_code' => 'nullable|exists:countries,phone_code',
+                'company_phone'      => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9\s\-().]+$/'],
+                'company_mobile_code' => 'nullable|exists:countries,phone_code',
+                'company_mobile'     => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9\s\-().]+$/'],
                 'company_website'    => 'nullable|url|max:150',
                 'company_address'    => 'nullable|string|max:255',
                 'company_city'       => 'nullable|string|max:100',
@@ -167,7 +181,8 @@ class SiteSettings extends Component
             ]);
 
             $companyFields = [
-                'company_name', 'company_legal_name', 'company_email', 'company_phone',
+                'company_name', 'company_legal_name', 'company_email',
+                'company_phone_code', 'company_phone', 'company_mobile_code',
                 'company_mobile', 'company_website', 'company_address', 'company_city',
                 'company_state', 'company_country_id', 'company_postal_code',
                 'company_tax_number', 'company_trade_license', 'company_map_location',
@@ -291,6 +306,33 @@ class SiteSettings extends Component
             ]);
         }
 
+        if ($this->activeGroup === 'security') {
+            $this->validate([
+                'otp_length'         => 'required|integer|min:6|max:8',
+                'otp_ttl_minutes'    => 'required|integer|min:1|max:30',
+                'otp_max_attempts'   => 'required|integer|min:3|max:10',
+                'otp_resend_seconds' => 'required|integer|min:30|max:600',
+            ]);
+
+            $fields = [
+                'two_factor_email_enabled', 'two_factor_sms_enabled', 'two_factor_allow_fallback',
+                'two_factor_enforce_admin', 'otp_length', 'otp_ttl_minutes', 'otp_max_attempts', 'otp_resend_seconds',
+            ];
+
+            $old = [];
+            foreach ($fields as $field) {
+                $old[$field] = Setting::get($field, null, SecuritySettings::GROUP);
+            }
+
+            foreach ($fields as $field) {
+                $value = $this->$field;
+                Setting::set($field, is_bool($value) ? ($value ? '1' : '0') : (string) $value, SecuritySettings::GROUP);
+            }
+            Setting::forgetGroup(SecuritySettings::GROUP);
+
+            $this->logSettingsChange('Security settings were updated', $old, collect($fields)->mapWithKeys(fn ($f) => [$f => $this->$f])->all());
+        }
+
         if ($this->activeGroup === 'registration') {
             $old = [
                 'allow_registration'   => (bool) Setting::get('allow_registration',   '1', 'registration'),
@@ -331,6 +373,22 @@ class SiteSettings extends Component
             ->log($description);
     }
 
+    /** Picking the company country pre-selects its dial code for empty phone fields. */
+    public function updatedCompanyCountryId($value): void
+    {
+        $code = $value ? Country::whereKey($value)->value('phone_code') : null;
+        if (! $code) {
+            return;
+        }
+
+        if ($this->company_phone === '') {
+            $this->company_phone_code = $code;
+        }
+        if ($this->company_mobile === '') {
+            $this->company_mobile_code = $code;
+        }
+    }
+
     public function render()
     {
         return view('livewire.admin.site-settings.site-settings', [
@@ -353,6 +411,8 @@ class SiteSettings extends Component
         $this->company_email         = Setting::get('company_email',         '', 'company');
         $this->company_phone         = Setting::get('company_phone',         '', 'company');
         $this->company_mobile        = Setting::get('company_mobile',        '', 'company');
+        $this->company_phone_code    = Setting::get('company_phone_code',    '', 'company') ?: (string) default_phone_code();
+        $this->company_mobile_code   = Setting::get('company_mobile_code',   '', 'company') ?: (string) default_phone_code();
         $this->company_website       = Setting::get('company_website',       '', 'company');
         $this->company_address       = Setting::get('company_address',       '', 'company');
         $this->company_city          = Setting::get('company_city',          '', 'company');
@@ -394,5 +454,13 @@ class SiteSettings extends Component
         $this->allow_registration   = (bool) Setting::get('allow_registration',   '1', 'registration');
         $this->restrict_by_country  = (bool) Setting::get('restrict_by_country',  '0', 'registration');
         $this->require_email_verify = (bool) Setting::get('require_email_verify', '0', 'registration');
-    }
+
+        $this->two_factor_email_enabled  = SecuritySettings::emailOtpEnabled();
+        $this->two_factor_sms_enabled    = SecuritySettings::smsOtpEnabled();
+        $this->two_factor_allow_fallback = SecuritySettings::allowFallback();
+        $this->two_factor_enforce_admin  = SecuritySettings::enforceForAdminPanel();
+        $this->otp_length         = SecuritySettings::codeLength();
+        $this->otp_ttl_minutes    = SecuritySettings::ttlMinutes();
+        $this->otp_max_attempts   = SecuritySettings::maxAttempts();
+        $this->otp_resend_seconds = SecuritySettings::resendSeconds();    }
 }

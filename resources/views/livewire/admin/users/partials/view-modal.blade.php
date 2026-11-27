@@ -155,7 +155,7 @@
                         <div>
                             <span class="text-xs text-gray-400">Phone</span>
                             <p class="text-sm font-medium text-gray-800 mt-0.5">
-                                {{ $user->country_code ? $user->country_code . ' ' : '' }}{{ $user->phone }}
+                                {{ $user->fullPhone() }}
                             </p>
                         </div>
                     @endif
@@ -300,7 +300,7 @@
                                 <p class="text-sm font-medium text-gray-800">Phone
                                     @if($user?->phone)
                                         <span class="text-xs text-gray-400 font-normal ml-1">
-                                            {{ $user->country_code ? $user->country_code . ' ' : '' }}{{ $user->phone }}
+                                            {{ $user->fullPhone() }}
                                         </span>
                                     @endif
                                 </p>
@@ -342,6 +342,175 @@
 
                 </div>
             </div>
+
+            {{-- ── Account status ── --}}
+            @php
+                $isSuperadminUser = $user?->hasRole('superadmin');
+                $statusLocked = $isSuperadminUser || ! auth()->user()->can('user.edit') || $user?->is(auth()->user());
+            @endphp
+            <div class="px-6 py-4 border-b border-gray-100">
+                <div class="flex items-start gap-4">
+                    <div class="w-28 shrink-0 pt-2">
+                        <p class="text-sm font-medium text-gray-700">Account</p>
+                    </div>
+                    <div class="flex-1">
+                        <select wire:model.live="accountStatus" @if($statusLocked) disabled @endif
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed">
+                            @foreach ($statuses as $statusItem)
+                                <option value="{{ $statusItem->value }}">{{ $statusItem->label() }}</option>
+                            @endforeach
+                        </select>
+                        @if($isSuperadminUser)
+                            <p class="text-xs text-amber-600 mt-1">Superadmin account is always active</p>
+                        @elseif($user?->is(auth()->user()))
+                            <p class="text-xs text-gray-400 mt-1">You can't change the status of your own account.</p>
+                        @elseif($user?->status && ! $user->status->isActive())
+                            <p class="text-xs text-red-600 mt-1 inline-flex items-center gap-1"><i class="bx bx-lock-alt"></i> Sign-in is blocked for this account</p>
+                        @else
+                            <p class="text-xs text-gray-400 mt-1">Any status other than Active blocks sign-in and ends open sessions.</p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- ── Two-step sign-in ── --}}
+            @php $userTwoFactor = $user ? app(\App\Services\Otp\TwoFactorService::class)->method($user) : null; @endphp
+            <div class="px-6 py-4 border-b border-gray-100">
+                <div class="flex items-center gap-4">
+                    <p class="text-sm font-medium text-gray-700 w-28 shrink-0">Two-step</p>
+                    <div class="flex-1 flex flex-wrap items-center justify-between gap-2">
+                        @if($userTwoFactor)
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                                <i class="bx {{ $userTwoFactor->icon() }}"></i> {{ $userTwoFactor->label() }}
+                            </span>
+                            @can('user.edit')
+                                <button type="button"
+                                    @click="Swal.fire({
+                                        title: 'Reset two-step sign-in?',
+                                        text: 'Use this when the user lost access to their phone or email. They can sign in with just their password and set it up again.',
+                                        icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Reset'
+                                    }).then(r => { if (r.isConfirmed) $wire.resetTwoFactor() })"
+                                    class="text-xs font-medium text-red-600 hover:text-red-700">
+                                    Reset
+                                </button>
+                            @endcan
+                        @else
+                            <span class="text-xs text-gray-400">Not set up — password only</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- ── Master profile ── --}}
+            @canany(['profile.view', 'profile.edit', 'profile.create'])
+            <div class="px-6 py-4 border-b border-gray-100">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Master Profile</p>
+
+                @if($user?->profile)
+                    @php $linkedProfile = $user->profile; @endphp
+                    <div class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                        <img src="{{ $linkedProfile->avatarUrl() }}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-gray-900 truncate">{{ $linkedProfile->display_name }}</p>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                @foreach($linkedProfile->types as $profileType)
+                                    <span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset {{ \App\Support\ProfileTypeAppearance::classes($profileType->color) }}">
+                                        <i class="{{ \App\Support\ProfileTypeAppearance::icon($profileType->icon) }}"></i>
+                                        {{ $profileType->name }} · <span class="font-mono">{{ $profileType->pivot->code }}</span>
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            @can('profile.edit')
+                                <a href="{{ route('admin.profiles.edit', $linkedProfile) }}"
+                                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition">
+                                    <i class="bx bx-link-external"></i> Open
+                                </a>
+                                <button type="button"
+                                    @click="Swal.fire({
+                                        title: 'Unlink profile?',
+                                        text: 'The profile stays (with its codes); it just won\'t be connected to this login.',
+                                        icon: 'question', showCancelButton: true, confirmButtonText: 'Unlink'
+                                    }).then(r => { if (r.isConfirmed) $wire.unlinkUserProfile() })"
+                                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-medium text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition">
+                                    <i class="bx bx-unlink"></i> Unlink
+                                </button>
+                            @endcan
+                        </div>
+                    </div>
+                @else
+                    <div x-data="{ mode: @js(auth()->user()->can('profile.create') ? 'create' : 'link') }" class="space-y-3">
+                        <p class="text-sm text-gray-500">This login has no master profile. Create one (e.g. as an employee) or link an existing record.</p>
+
+                        <div class="inline-flex w-full rounded-lg bg-gray-100 p-0.5">
+                            @can('profile.create')
+                                <button type="button" @click="mode = 'create'"
+                                    :class="mode === 'create' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'"
+                                    class="flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition">Create profile</button>
+                            @endcan
+                            @can('profile.edit')
+                                <button type="button" @click="mode = 'link'"
+                                    :class="mode === 'link' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'"
+                                    class="flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition">Link existing</button>
+                            @endcan
+                        </div>
+
+                        @can('profile.create')
+                        <div x-show="mode === 'create'" class="space-y-3">
+                            @if($loginProfileTypes->isEmpty())
+                                <p class="text-xs text-gray-400 italic">No active profile type allows login. Enable it under Profiles → Profile Types.</p>
+                            @else
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach($loginProfileTypes as $profileType)
+                                        @php $picked = in_array($profileType->id, $profileTypeIds, true); @endphp
+                                        <button type="button" wire:click="toggleProfileType({{ $profileType->id }})"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition
+                                                {{ $picked ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-gray-300 text-gray-600 hover:border-indigo-400 hover:text-indigo-600' }}">
+                                            <i class="{{ \App\Support\ProfileTypeAppearance::icon($profileType->icon) }}"></i>
+                                            {{ $profileType->name }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                                @error('profileTypeIds') <p class="text-xs text-red-500">{{ $message }}</p> @enderror
+                                <div class="flex items-center justify-between gap-3">
+                                    <p class="text-xs text-gray-400">Name, email, phone, gender, address and photo are copied from this user.</p>
+                                    <button type="button" wire:click="createUserProfile" wire:loading.attr="disabled" wire:target="createUserProfile"
+                                        class="shrink-0 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition disabled:opacity-60">
+                                        Create &amp; link
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
+                        @endcan
+
+                        @can('profile.edit')
+                        <div x-show="mode === 'link'" x-cloak class="space-y-2">
+                            <div class="flex gap-2">
+                                <select wire:model="linkProfileId"
+                                    class="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white">
+                                    <option value="">Select a profile without login…</option>
+                                    @foreach($linkableProfiles as $linkable)
+                                        <option value="{{ $linkable->id }}">
+                                            {{ $linkable->display_name }} — {{ $linkable->types->pluck('pivot.code')->join(', ') }}{{ $linkable->email ? ' · ' . $linkable->email : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <button type="button" wire:click="linkUserProfile"
+                                    class="shrink-0 px-3 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">
+                                    Link
+                                </button>
+                            </div>
+                            @error('linkProfileId') <p class="text-xs text-red-500">{{ $message }}</p> @enderror
+                            @if($linkableProfiles->isEmpty())
+                                <p class="text-xs text-gray-400">No unlinked profiles of a login-enabled type.</p>
+                            @endif
+                        </div>
+                        @endcan
+                    </div>
+                @endif
+            </div>
+            @endcanany
 
             {{-- ── Role & Panels section ── --}}
             <div class="px-6 py-4 space-y-5">

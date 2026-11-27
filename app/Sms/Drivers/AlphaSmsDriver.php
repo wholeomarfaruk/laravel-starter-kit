@@ -35,7 +35,7 @@ class AlphaSmsDriver implements SmsGatewayInterface
         try {
             $response = $this->client()->post('/sms/send', [
                 'api_key' => $this->apiKey,
-                'msisdn' => $message->to,
+                'msisdn' => ltrim($message->to, '+'), // expects 8801XXXXXXXXX
                 'sms' => $message->message,
                 'sender_id' => $message->senderId ?: $this->senderId,
             ]);

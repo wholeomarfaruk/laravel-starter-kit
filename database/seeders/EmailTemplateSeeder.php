@@ -14,7 +14,7 @@ class EmailTemplateSeeder extends Seeder
                 'key' => 'otp',
                 'label' => 'OTP Verification',
                 'subject' => 'Your verification code',
-                'body' => 'Hi {name},<br><br>Your verification code is <strong>{code}</strong>. It will expire in 5 minutes.',
+                'body' => 'Hi {name},<br><br>Your verification code is <strong>{code}</strong>. It will expire in {minutes} minutes.',
             ],
             [
                 'key' => 'welcome',

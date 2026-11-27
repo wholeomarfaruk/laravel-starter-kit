@@ -54,6 +54,16 @@
         });
     </script>
 
+    {{-- Toast flashed before a redirect: session()->flash('toast', ['type' => 'success', 'message' => '…']) --}}
+    @if (is_array(session('toast')))
+        <script>
+            window.addEventListener('load', () => {
+                const t = @js(session('toast'));
+                if (window.Toast) Toast.fire({ icon: t.type ?? 'success', title: t.message ?? '' });
+            });
+        </script>
+    @endif
+
     <script>
         document.addEventListener('alpine:init', () => {
             // Stores variable globally

@@ -58,6 +58,26 @@
                     <option value="unverified">Unverified</option>
                 </select>
 
+                {{-- Account status filter --}}
+                <select wire:model.live="filterStatus"
+                    class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 sm:min-w-36">
+                    <option value="">Any Account</option>
+                    @foreach ($statuses as $statusItem)
+                        <option value="{{ $statusItem->value }}">{{ $statusItem->label() }}</option>
+                    @endforeach
+                </select>
+
+                {{-- Master profile filter --}}
+                <select wire:model.live="filterProfile"
+                    class="w-full sm:w-auto rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white text-gray-700 sm:min-w-36">
+                    <option value="">Any Profile</option>
+                    <option value="any">Has a profile</option>
+                    <option value="none">No profile</option>
+                    @foreach ($profileTypes as $typeItem)
+                        <option value="{{ $typeItem->slug }}">{{ $typeItem->pluralLabel() }}</option>
+                    @endforeach
+                </select>
+
                 <span class="text-sm text-gray-400 sm:ml-auto whitespace-nowrap">
                     {{ $users->count() }} {{ Str::plural('user', $users->count()) }}
                 </span>
@@ -65,7 +85,12 @@
 
             {{-- Row 2: active filter chips (only shown when a filter is active) --}}
             @php
-                $hasFilters = $search || $filterRole || $filterPanel || $filterVerified;
+                $hasFilters = $search || $filterRole || $filterPanel || $filterVerified || $filterStatus || $filterProfile;
+                $profileFilterLabel = match ($filterProfile) {
+                    'any'   => 'Has a profile',
+                    'none'  => 'No profile',
+                    default => $profileTypes->firstWhere('slug', $filterProfile)?->pluralLabel() ?? $filterProfile,
+                };
             @endphp
             @if($hasFilters)
                 <div class="flex flex-wrap items-center gap-2">
@@ -99,6 +124,20 @@
                         </span>
                     @endif
 
+                    @if($filterStatus)
+                        <span class="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 rounded-full px-2.5 py-1">
+                            Account: {{ \App\Enums\User\Status::tryFrom($filterStatus)?->label() ?? $filterStatus }}
+                            <button wire:click="$set('filterStatus', '')" class="text-amber-400 hover:text-amber-700 ml-0.5">&times;</button>
+                        </span>
+                    @endif
+
+                    @if($filterProfile)
+                        <span class="inline-flex items-center gap-1 text-xs bg-violet-100 text-violet-700 rounded-full px-2.5 py-1">
+                            Profile: {{ $profileFilterLabel }}
+                            <button wire:click="$set('filterProfile', '')" class="text-violet-400 hover:text-violet-700 ml-0.5">&times;</button>
+                        </span>
+                    @endif
+
                     <button wire:click="clearFilters"
                         class="text-xs text-red-500 hover:text-red-700 font-medium ml-1 underline underline-offset-2">
                         Clear all
@@ -114,6 +153,7 @@
                 <thead>
                     <tr class="border-b border-gray-100 bg-gray-50/60">
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">User</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Profile</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Role</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Panels</th>
                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Verified</th>
@@ -147,10 +187,43 @@
                                             class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm {{ $userItem->avatar_id ? 'cursor-zoom-in' : '' }}">
                                     </a>
                                     <div class="min-w-0">
-                                        <p class="text-sm font-semibold text-gray-900 truncate">{{ $userItem->name }}</p>
+                                        <p class="text-sm font-semibold text-gray-900 truncate flex items-center gap-1.5">
+                                            {{ $userItem->name }}
+                                            @if($userItem->two_factor_method || $userItem->two_factor_confirmed_at)
+                                                <i class="bx bxs-check-shield text-emerald-500" title="Two-step sign-in on"></i>
+                                            @endif
+                                            @if($userItem->status && ! $userItem->status->isActive())
+                                                <span class="inline-flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5
+                                                    {{ in_array($userItem->status->value, ['banned', 'suspended'], true) ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700' }}"
+                                                    title="Sign-in blocked">
+                                                    <i class="bx bx-lock-alt"></i>{{ $userItem->status->label() }}
+                                                </span>
+                                            @endif
+                                        </p>
                                         <p class="text-xs text-gray-400 truncate">{{ $userItem->email }}</p>
                                     </div>
                                 </div>
+                            </td>
+
+                            {{-- Master profile --}}
+                            <td class="px-5 py-3.5">
+                                @if($userItem->profile)
+                                    @php $canOpenProfile = auth()->user()->can('profile.edit'); @endphp
+                                    <{{ $canOpenProfile ? 'a' : 'div' }}
+                                        @if($canOpenProfile) href="{{ route('admin.profiles.edit', $userItem->profile) }}" title="Open profile" @endif
+                                        class="flex flex-wrap gap-1 {{ $canOpenProfile ? 'hover:opacity-80' : '' }}">
+                                        @forelse($userItem->profile->types as $profileType)
+                                            <span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset {{ \App\Support\ProfileTypeAppearance::classes($profileType->color) }}">
+                                                <i class="{{ \App\Support\ProfileTypeAppearance::icon($profileType->icon) }}"></i>
+                                                <span class="font-mono">{{ $profileType->pivot->code }}</span>
+                                            </span>
+                                        @empty
+                                            <span class="text-xs text-gray-500">Profile</span>
+                                        @endforelse
+                                    </{{ $canOpenProfile ? 'a' : 'div' }}>
+                                @else
+                                    <span class="text-xs text-gray-400 italic">—</span>
+                                @endif
                             </td>
 
                             {{-- Role --}}
@@ -273,6 +346,16 @@
                                                 View Activity
                                             </a>
 
+                                            @if($userItem->profile)
+                                                @can('profile.edit')
+                                                <a href="{{ route('admin.profiles.edit', $userItem->profile) }}"
+                                                    class="flex items-center gap-2.5 w-full px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
+                                                    <i class="bx bx-id-card text-base text-gray-400"></i>
+                                                    Open Profile
+                                                </a>
+                                                @endcan
+                                            @endif
+
                                             <button wire:click="sendPasswordResetLink({{ $userItem->id }})" @click="open = false" type="button"
                                                 class="flex items-center gap-2.5 w-full px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -308,14 +391,14 @@
 
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-16 text-center">
+                            <td colspan="7" class="px-5 py-16 text-center">
                                 <div class="flex flex-col items-center gap-3">
                                     <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/>
                                         </svg>
                                     </div>
-                                    @php $hasActiveFilters = $search || $filterRole || $filterPanel || $filterVerified; @endphp
+                                    @php $hasActiveFilters = $search || $filterRole || $filterPanel || $filterVerified || $filterStatus || $filterProfile; @endphp
                                     <div>
                                         <p class="text-sm font-semibold text-gray-700">
                                             {{ $hasActiveFilters ? 'No users match your filters' : 'No users yet' }}

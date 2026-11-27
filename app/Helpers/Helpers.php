@@ -7,6 +7,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 if (!function_exists('file_path')) {
+    /**
+     * $type = 'thumbnail' falls back to the original when no thumbnail
+     * exists (generation is best-effort — see App\Services\Media\ThumbnailService).
+     */
     function file_path($id, $type = 'original')
     {
         $file = File::with('items')->find($id);
@@ -16,6 +20,10 @@ if (!function_exists('file_path')) {
         }
 
         $item = $file->items->firstWhere('type', $type);
+
+        if (!$item && $type === 'thumbnail') {
+            $item = $file->items->firstWhere('type', 'original');
+        }
 
         return $item ? asset('storage/' . $item->path) : null;
     }
@@ -78,5 +86,32 @@ if (!function_exists('site_direction')) {
             : $languages->firstWhere('is_default', true);
 
         return $language->direction ?? 'ltr';
+    }
+}
+
+if (!function_exists('phone_e164')) {
+    /**
+     * International form of a stored phone: phone_e164('+880', '01711-000000') → "+8801711000000".
+     * Falls back to the default dial code when $code is empty.
+     */
+    function phone_e164(?string $code, ?string $phone): ?string
+    {
+        return \App\Support\PhoneNumber::e164($code, $phone, \App\Support\PhoneNumber::defaultCode());
+    }
+}
+
+if (!function_exists('phone_display')) {
+    /** Display form: phone_display('+880', '01711000000') → "+880 01711000000". */
+    function phone_display(?string $code, ?string $phone): ?string
+    {
+        return \App\Support\PhoneNumber::display($code, $phone);
+    }
+}
+
+if (!function_exists('default_phone_code')) {
+    /** Default dial code for new phone fields (company country, else SMS gateway default). */
+    function default_phone_code(): ?string
+    {
+        return \App\Support\PhoneNumber::defaultCode();
     }
 }

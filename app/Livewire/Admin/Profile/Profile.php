@@ -40,7 +40,7 @@ class Profile extends Component
         $this->name = $this->user->name;
         $this->email = $this->user->email;
         $this->phone = $this->user->phone;
-        $this->country_code = $this->user->country_code;
+        $this->country_code = $this->user->country_code ?: default_phone_code();
         $this->address = $this->user->address;
         $this->bio = $this->user->bio;
         $this->gender = $this->user->gender;
@@ -65,7 +65,7 @@ class Profile extends Component
                 Rule::unique('users')->ignore($this->user->id),
             ],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9\s\-]{6,20}$/'],
-            'country_code' => 'nullable|exists:countries,phone_code',
+            'country_code' => 'nullable|required_with:phone|exists:countries,phone_code',
             'address' => 'nullable|string|max:500',
             'bio' => 'nullable|string|max:1000',
             'gender' => 'nullable|exists:genders,slug',
@@ -78,6 +78,7 @@ class Profile extends Component
         return [
             'phone.regex' => 'Phone may only contain digits, spaces, dashes and a leading +.',
             'country_code.exists' => 'Pick a country code from the list.',
+            'country_code.required_with' => 'Pick the country code for this phone number.',
         ];
     }
 
@@ -91,7 +92,8 @@ class Profile extends Component
         $validated = $this->validate();
         $validated['email'] = trim($validated['email']);
         $validated['gender'] = $validated['gender'] ?: null;
-        $validated['country_code'] = $validated['country_code'] ?: null;
+        // The dial code is only meaningful together with a number.
+        $validated['country_code'] = filled($validated['phone']) ? ($validated['country_code'] ?: null) : null;
         $validated['avatar_id'] = $validated['avatar_id'] ?: null;
 
         if ($this->emailChanged()) {
@@ -102,6 +104,7 @@ class Profile extends Component
         }
 
         $this->user->update($validated);
+        app(\App\Services\ProfileService::class)->syncProfileFromUser($this->user);
         $this->reset('email_password');
         $this->fillFromUser();
 

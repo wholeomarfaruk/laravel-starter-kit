@@ -11,6 +11,7 @@ use App\Sms\Contracts\SmsGatewayInterface;
 use App\Sms\DTO\SmsMessage;
 use App\Sms\DTO\SmsResponse;
 use App\Sms\Exceptions\SmsException;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Manager;
 
 class SmsManager extends Manager
@@ -139,6 +140,11 @@ class SmsManager extends Manager
     public function sendNow(SmsMessage $message, ?string $driverKey = null): SmsResponse
     {
         $driverKey ??= $this->getDefaultDriver();
+
+        // Local numbers ("01711…") get the gateway's default country code;
+        // numbers that already carry a code ("+880…", "00880…") are kept.
+        $message->to = PhoneNumber::e164(null, $message->to,
+            PhoneNumber::gatewayDefaultCode() ?? PhoneNumber::defaultCode()) ?? $message->to;
 
         try {
             $response = $this->driver($driverKey)->send($message);

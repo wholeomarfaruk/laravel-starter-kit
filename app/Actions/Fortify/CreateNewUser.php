@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Events\UserRegistered;
 use App\Models\User;
+use App\Services\ProfileService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -33,6 +34,10 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
         ]);
+
+        // Master Profile: types flagged "assign on registration" (e.g. Customer)
+        // get a profile linked to this new login.
+        app(ProfileService::class)->createForRegisteredUser($user);
 
         $this->dispatchRegisteredEvent($user);
 
