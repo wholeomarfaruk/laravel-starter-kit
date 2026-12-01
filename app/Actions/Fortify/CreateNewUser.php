@@ -22,6 +22,13 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // Admin → Devices → Blocks, scope "Registration" (IP or device).
+        if (app(\App\Services\BlockGuard::class)->isBlocked(request(), \App\Models\Block::SCOPE_REGISTRATION)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'email' => __('Registration is not available from this device or network.'),
+            ]);
+        }
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],

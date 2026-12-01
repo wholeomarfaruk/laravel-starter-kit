@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->name('admin.login');
 
             // 1. Admin Panel: accessible via /admin
-            Route::middleware(['web', 'auth', 'panel:admin'])
+            Route::middleware(['web', 'auth', 'panel:admin', 'block.scope:admin_panel'])
                 ->prefix('admin')
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
@@ -31,10 +31,28 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
          $middleware->alias([
             'panel' => \App\Http\Middleware\PanelMiddleware::class,
+            'block.scope' => \App\Http\Middleware\BlockScope::class,
         ]);
 
+        // Devices (Admin → Devices): identify the browser (after the session
+        // starts, so the signed-in user is known), then enforce full-site
+        // blocks — website only, never /admin.
+        $middleware->appendToGroup('web', [
+            \App\Http\Middleware\DeviceTracker::class,
+            \App\Http\Middleware\EnforceBlocks::class,
+        ]);
+
+        // Request Monitor (Admin → Request Monitor): logs every request after
+        // the response is sent and tags it with X-Request-Id. Global (not in
+        // the web/api groups) so 404s for URLs that match no route — broken
+        // links — are captured too; session / user / route are read in
+        // terminate(), after the whole pipeline has run.
+        $middleware->append(\App\Http\Middleware\MonitorRequests::class);
+
         // frontend_locale must stay plaintext so client-side JS can read/write it directly.
-        $middleware->encryptCookies(except: ['frontend_locale']);
+        // device_fingerprint too: the localStorage self-heal script restores it
+        // (it is a random UUID, validated server-side — nothing secret).
+        $middleware->encryptCookies(except: ['frontend_locale', 'device_fingerprint']);
 
         // /admin/* redirects unauthenticated visitors to the admin-branded login
         // page (admin.login) instead of Fortify's generic /login.

@@ -62,6 +62,13 @@ class FortifyServiceProvider extends ServiceProvider
                 ]);
             }
 
+            // Admin → Devices → Blocks, scope "Sign-in" (IP, device or this user).
+            if (app(\App\Services\BlockGuard::class)->isBlocked($request, \App\Models\Block::SCOPE_LOGIN, $user)) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => __('Sign-in is not available from this account, device or network.'),
+                ]);
+            }
+
             return $user;
         });
 

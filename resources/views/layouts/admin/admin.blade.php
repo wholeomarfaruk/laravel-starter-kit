@@ -130,6 +130,7 @@
     </script>
     @livewire('admin.file.media-picker')
     @livewireScripts
+    <x-device-fingerprint-script />
 
     @php
         $vapidPublicKey = \App\Models\PushGatewayConfig::forDriver('web_push')->credentials['vapid_public_key'] ?? null;

@@ -11,6 +11,10 @@
         <p class="text-8xl font-black text-gray-200">500</p>
         <h1 class="mt-2 text-2xl font-bold text-gray-800">Server Error</h1>
         <p class="mt-2 text-gray-500">Something went wrong on our end. Please try again later.</p>
+        @if ($requestId = request()?->attributes->get('request_id'))
+            {{-- Matches Admin → Request Monitor, so a reported error can be found instantly --}}
+            <p class="mt-3 text-xs text-gray-400">Reference: <span class="font-mono select-all">{{ $requestId }}</span></p>
+        @endif
         <a href="/"
            class="mt-6 inline-flex items-center gap-2 rounded bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-700 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

@@ -210,6 +210,52 @@
                     </div>
                 </div>
 
+                @canany(['device.view', 'device_block.view'])
+                @php $devicesActive = str_starts_with((string) Route::currentRouteName(), 'admin.devices.'); @endphp
+                <div x-data="dropdown" x-init="open = {{ $devicesActive ? 'true' : 'false' }} && $store.sidebar.expanded" class="relative">
+                    <div @click="toggle('devices')" x-data="tooltip" @mouseover="show = true" @mouseleave="show = false"
+                        class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer
+                        {{ $devicesActive ? 'text-gray-200 bg-gray-800' : '' }}"
+                        :class="{ 'justify-start': $store.sidebar.expanded, 'sm:justify-center': !$store.sidebar.expanded }">
+                        <div class="relative flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                            </svg>
+                            <h1 x-cloak :class="!$store.sidebar.expanded ? (show ? visibleClass : 'sm:hidden') : ''">Devices</h1>
+                        </div>
+                        <svg x-cloak :class="$store.sidebar.expanded ? '' : 'sm:hidden'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div x-cloak x-show="open" @click.outside="open=false"
+                        :class="$store.sidebar.expanded ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
+                        @can('device.view')
+                            <a href="{{ route('admin.devices.index') }}"
+                                class="block hover:text-gray-200 cursor-pointer {{ in_array(Route::currentRouteName(), ['admin.devices.index', 'admin.devices.show']) ? 'text-gray-200' : '' }}">All Devices</a>
+                            <a href="{{ route('admin.devices.active') }}"
+                                class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.devices.active' ? 'text-gray-200' : '' }}">Active Now</a>
+                        @endcan
+                        @can('device_block.view')
+                            <a href="{{ route('admin.devices.blocks') }}"
+                                class="block hover:text-gray-200 cursor-pointer {{ Route::currentRouteName() === 'admin.devices.blocks' ? 'text-gray-200' : '' }}">Blocks</a>
+                        @endcan
+                    </div>
+                </div>
+                @endcanany
+
+                @can('request_monitor.view')
+                <a href="{{ route('admin.request-monitor') }}" x-data="tooltip" x-on:mouseover="show = true"
+                    x-on:mouseleave="show = false"
+                    class="relative flex items-center hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer justify-start text-gray-400
+                    {{ Route::currentRouteName() == 'admin.request-monitor' ? 'text-gray-200 bg-gray-800' : '' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605" />
+                    </svg>
+                    <h1 x-cloak x-bind:class="!$store.sidebar.expanded && show ? visibleClass : '' || !$store.sidebar.expanded ? 'sm:hidden' : ''">
+                        Request Monitor</h1>
+                </a>
+                @endcan
+
                 <a href="{{ route('admin.activity-log') }}" x-data="tooltip" x-on:mouseover="show = true"
                     x-on:mouseleave="show = false"
                     class="relative flex items-center hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer justify-start text-gray-400

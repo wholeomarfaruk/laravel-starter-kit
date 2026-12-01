@@ -13,6 +13,11 @@ Route::middleware('guest')
     ->get('/two-factor-otp', \App\Livewire\Auth\OtpChallenge::class)
     ->name('two-factor.otp');
 
+// Screen size / timezone from <x-device-fingerprint-script> (once a day per browser).
+Route::post('/device-signal', [\App\Http\Controllers\DeviceSignalController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('device-signal');
+
 Route::middleware([
     \App\Http\Middleware\SetFrontendLocale::class,
     \App\Http\Middleware\PreventPublicMaintenanceForStaff::class,

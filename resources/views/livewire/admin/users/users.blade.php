@@ -346,6 +346,14 @@
                                                 View Activity
                                             </a>
 
+                                            @can('device.view')
+                                            <a href="{{ route('admin.devices.index', ['userId' => $userItem->id]) }}"
+                                                class="flex items-center gap-2.5 w-full px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
+                                                <i class="bx bx-devices text-base text-gray-400"></i>
+                                                Devices
+                                            </a>
+                                            @endcan
+
                                             @if($userItem->profile)
                                                 @can('profile.edit')
                                                 <a href="{{ route('admin.profiles.edit', $userItem->profile) }}"

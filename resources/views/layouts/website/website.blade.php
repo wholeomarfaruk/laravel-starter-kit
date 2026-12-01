@@ -11,5 +11,6 @@
 <body>
     {{ $slot }}
     @livewireScripts
+    <x-device-fingerprint-script />
 </body>
 </html>

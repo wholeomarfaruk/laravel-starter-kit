@@ -127,6 +127,18 @@ class User extends Authenticatable
         return $this->phoneE164();
     }
 
+    /** Browsers / devices this user has signed in on (DeviceTracker). */
+    public function devices()
+    {
+        return $this->hasMany(Device::class);
+    }
+
+    /** Blocks targeting this account (BlockGuard). */
+    public function blocks()
+    {
+        return $this->morphMany(Block::class, 'blockable');
+    }
+
     /** Master profile linked to this login account (if any). */
     public function profile()
     {

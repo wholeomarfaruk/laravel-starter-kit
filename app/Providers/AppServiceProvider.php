@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(LoginResponse::class, \App\Http\Responses\LoginResponse::class);
+
+        // Request Monitor: one DB profile per request (fresh per request / job).
+        $this->app->scoped(\App\Support\RequestMonitor\QueryCollector::class);
     }
 
     public function boot(): void
@@ -40,9 +43,27 @@ class AppServiceProvider extends ServiceProvider
         // Worker heartbeat + processed/failed counters for Advance → Queue Setup.
         \App\Services\QueueHealthService::listen();
 
+        // Request Monitor: count / time every query for the current request
+        // (N+1 + slow-query detection). Skipped for console commands.
+        if (config('request-monitor.enabled') && (! $this->app->runningInConsole() || $this->app->runningUnitTests())) {
+            DB::listen(fn ($query) => $this->app->make(\App\Support\RequestMonitor\QueryCollector::class)->record($query));
+        }
+
         // Re-run the panel + account-status check on every Livewire request
         // (/livewire/update doesn't pass through the page route's middleware).
-        \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\PanelMiddleware::class]);
+        \Livewire\Livewire::addPersistentMiddleware([
+            \App\Http\Middleware\PanelMiddleware::class,
+            \App\Http\Middleware\BlockScope::class,   // "Admin panel" blocks apply to Livewire actions too
+        ]);
+
+        // Devices: the browser a user signs in on becomes "their" device.
+        Event::listen(Login::class, function (Login $event) {
+            $device = request()->attributes->get('device');
+            if ($device instanceof \App\Models\Device && $event->user instanceof \App\Models\User) {
+                \App\Models\Device::whereKey($device->id)->update(['user_id' => $event->user->getKey(), 'last_login_at' => now()]);
+                \Illuminate\Support\Facades\Cache::forget(\App\Http\Middleware\DeviceTracker::cacheKey($device->fingerprint));
+            }
+        });
         $this->configureMailFromSettings();
 
         // Admins must always be able to reach the panel to turn maintenance mode

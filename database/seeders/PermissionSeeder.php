@@ -90,6 +90,16 @@ class PermissionSeeder extends Seeder
             ['id' => 45, 'name' => 'queue_setup.view'],
             ['id' => 46, 'name' => 'queue_setup.manage'],
 
+            //request monitor
+            ['id' => 47, 'name' => 'request_monitor.view'],
+            ['id' => 48, 'name' => 'request_monitor.manage'],
+
+            //devices & blocks
+            ['id' => 49, 'name' => 'device.view'],
+            ['id' => 50, 'name' => 'device.manage'],
+            ['id' => 51, 'name' => 'device_block.view'],
+            ['id' => 52, 'name' => 'device_block.manage'],
+
         ];
         foreach ($permissions as $permission) {
             // Permission::create(['name' => $permission]);

@@ -71,6 +71,17 @@ Route::prefix('settings/advance/notification-configuration')->name('settings.adv
 });
 Route::post('/push/subscribe', App\Http\Controllers\Admin\PushSubscriptionController::class)->name('push.subscribe');
 
+// Devices — tracked browsers, who's online, IP / device / user blocks
+Route::prefix('devices')->name('devices.')->group(function () {
+    Route::get('/', App\Livewire\Admin\Devices\DeviceList::class)->name('index');
+    Route::get('/active', App\Livewire\Admin\Devices\ActiveNow::class)->name('active');
+    Route::get('/blocks', App\Livewire\Admin\Devices\BlockList::class)->name('blocks');
+    Route::get('/{device}', App\Livewire\Admin\Devices\DeviceDetail::class)->whereNumber('device')->name('show');
+});
+
+// Request Monitor — every request, auto-detected issues, errors, slow endpoints
+Route::get('/request-monitor', App\Livewire\Admin\Monitoring\RequestMonitor::class)->name('request-monitor');
+
 // Activity Log
 Route::get('/activity-log', App\Livewire\Admin\ActivityLog\ActivityLog::class)->name('activity-log');
 
